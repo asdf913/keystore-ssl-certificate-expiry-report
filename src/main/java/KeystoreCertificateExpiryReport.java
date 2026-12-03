@@ -32,6 +32,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.collections4.IterableUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -56,7 +57,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		} // if
 			//
-		final File file = testAndApply(Objects::nonNull, get(map, "file"), File::new, null);
+		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 		//
 		System.out.println("file=" + getAbsolutePath(file));
 		//
@@ -64,7 +65,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		if (containsKey(map, "date")) {
 			//
-			date = new SimpleDateFormat("yyyy-MM-dd").parse(get(map, "date"));
+			date = new SimpleDateFormat("yyyy-MM-dd").parse(MapUtils.getObject(map, "date"));
 			//
 		} else {
 			//
@@ -85,7 +86,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			if (keyStore != null) {
 				//
-				keyStore.load(is, toCharArray(get(map, "password")));
+				keyStore.load(is, toCharArray(MapUtils.getObject(map, "password")));
 				//
 				aliases = keyStore.aliases();
 				//
@@ -200,10 +201,6 @@ public class KeystoreCertificateExpiryReport {
 
 	private static boolean containsKey(final Map<?, ?> instance, final Object key) {
 		return instance != null && instance.containsKey(key);
-	}
-
-	private static <V> V get(final Map<?, V> instance, final Object key) {
-		return instance != null ? instance.get(key) : null;
 	}
 
 	private static Map<String, String> toMap(final String... ss) {

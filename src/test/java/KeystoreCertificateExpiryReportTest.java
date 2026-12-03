@@ -62,7 +62,7 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			if (proxy instanceof Map) {
 				//
-				if (contains(Arrays.asList("put", "get", "keySet"), name)) {
+				if (contains(Arrays.asList("put", "keySet"), name)) {
 					//
 					return null;
 					//
