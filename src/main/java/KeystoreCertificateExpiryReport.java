@@ -49,7 +49,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
-		if (map == null || map.isEmpty()) {
+		if (MapUtils.isEmpty(map)) {
 			//
 			System.out.println("Please pass the file name");
 			//
