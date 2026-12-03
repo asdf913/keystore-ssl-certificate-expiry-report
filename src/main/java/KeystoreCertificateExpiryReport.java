@@ -126,14 +126,8 @@ public class KeystoreCertificateExpiryReport {
 				//
 				for (final Entry<String, X509Certificate> entry : x509CertificateMap.entrySet()) {
 					//
-					if (entry == null) {
-						//
-						continue;
-						//
-					} // if
-						//
-					System.out.println(StringUtils.rightPad(entry.getKey(), maxKeyLength) + " "
-							+ format(df, getNotAfter(entry.getValue())));
+					System.out.println(StringUtils.rightPad(getKey(entry), maxKeyLength) + " "
+							+ format(df, getNotAfter(getValue(entry))));
 					//
 				} // for
 					//
@@ -141,6 +135,14 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <K> K getKey(final Entry<K, ?> instance) {
+		return instance != null ? instance.getKey() : null;
+	}
+
+	private static <V> V getValue(final Entry<?, V> instance) {
+		return instance != null ? instance.getValue() : null;
 	}
 
 	private static int orElse(final OptionalInt instance, final int defaultValue) {

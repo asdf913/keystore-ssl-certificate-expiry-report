@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -101,6 +102,10 @@ class KeystoreCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Entry && contains(Arrays.asList("getKey", "getValue"), name)) {
 				//
 				return null;
 				//
