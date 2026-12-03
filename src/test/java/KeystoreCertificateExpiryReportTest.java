@@ -1,0 +1,354 @@
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.lang.reflect.Executable;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Member;
+import java.lang.reflect.Method;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import org.apache.commons.collections4.IterableUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.reflect.FieldUtils;
+import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+import com.google.common.reflect.Reflection;
+
+import io.github.toolfactory.narcissus.Narcissus;
+
+class KeystoreCertificateExpiryReportTest {
+
+	private static Method METHOD_GET_NAME, METHOD_GET_CLASS = null;
+
+	@BeforeClass
+	private static void beforeClass() throws NoSuchMethodException {
+		//
+		final Class<?> clz = KeystoreCertificateExpiryReport.class;
+		//
+		(METHOD_GET_NAME = clz.getDeclaredMethod("getName", Member.class)).setAccessible(true);
+		//
+		(METHOD_GET_CLASS = clz.getDeclaredMethod("getClass", Object.class)).setAccessible(true);
+		//
+	}
+
+	private static class IH implements InvocationHandler {
+
+		private Boolean test, containsKey;
+
+		@Override
+		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
+			//
+			final String name = getName(method);
+			//
+			if (proxy instanceof Map) {
+				//
+				if (contains(Arrays.asList("put", "get", "keySet"), name)) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "containsKey")) {
+					//
+					return containsKey;
+					//
+				} // if
+					//
+			} else if (proxy instanceof Predicate && Objects.equals(name, "test")) {
+				//
+				return test;
+				//
+			} else if (proxy instanceof FailableFunction && Objects.equals(name, "apply")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Member && Objects.equals(name, "getName")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Stream) {
+				//
+				if (contains(Arrays.asList("collect", "mapToInt"), name)) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "filter")) {
+					//
+					return proxy;
+					//
+				} // if
+					//
+			} else if (proxy instanceof Collection && Objects.equals(name, "stream")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
+				//
+				return null;
+				//
+			} // if
+				//
+			throw new Throwable(name);
+			//
+		}
+
+	}
+
+	@Test
+	private void testMain()
+			throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException, ParseException {
+		//
+		KeystoreCertificateExpiryReport.main(new String[] { "file=." });
+		//
+		KeystoreCertificateExpiryReport.main(new String[] { "file=.", "date=2001-02-03" });
+		//
+	}
+
+	@Test
+	private void testNull() {
+		//
+		final Method[] ms = KeystoreCertificateExpiryReport.class.getDeclaredMethods();
+		//
+		Method m = null;
+		//
+		Object result = null;
+		//
+		Collection<Object> collection = null;
+		//
+		Class<?>[] parameterTypes = null;
+		//
+		String toString = null;
+		//
+		for (int i = 0; ms != null && i < ms.length; i++) {
+			//
+			if ((m = ArrayUtils.get(ms, i)) == null || m.isSynthetic()
+					|| (parameterTypes = getParameterTypes(m)) == null) {
+				//
+				continue;
+				//
+			} // if
+				//
+			clear(collection = ObjectUtils.getIfNull(collection, ArrayList::new));
+			//
+			for (int j = 0; j < parameterTypes.length; j++) {
+				//
+				if (Objects.equals(ArrayUtils.get(parameterTypes, j), Integer.TYPE)) {
+					//
+					add(collection, Integer.valueOf(0));
+					//
+				} else {
+					//
+					add(collection, null);
+					//
+				} // if
+					//
+			} // for
+				//
+			result = Narcissus.invokeStaticMethod(m, toArray(collection));
+			//
+			toString = Objects.toString(m);
+			//
+			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), m.getReturnType())) {
+				//
+				Assert.assertNotNull(result, toString);
+				//
+			} else {
+				//
+				Assert.assertNull(result, toString);
+				//
+			} // if
+				//
+		} // for
+			//
+	}
+
+	@Test
+	private void testNotNull() throws Throwable {
+		//
+		final Method[] ms = KeystoreCertificateExpiryReport.class.getDeclaredMethods();
+		//
+		Method m = null;
+		//
+		Object result = null;
+		//
+		Collection<Object> collection = null;
+		//
+		Class<?>[] parameterTypes = null;
+		//
+		Class<?> parameterType = null;
+		//
+		String toString, name = null;
+		//
+		IH ih = null;
+		//
+		for (int i = 0; ms != null && i < ms.length; i++) {
+			//
+			if ((m = ArrayUtils.get(ms, i)) == null || m.isSynthetic()
+					|| (parameterTypes = getParameterTypes(m)) == null) {
+				//
+				continue;
+				//
+			} // if
+				//
+			clear(collection = ObjectUtils.getIfNull(collection, ArrayList::new));
+			//
+			for (int j = 0; j < parameterTypes.length; j++) {
+				//
+				if ((parameterType = ArrayUtils.get(parameterTypes, j)) != null && parameterType.isArray()) {
+					//
+					add(collection, Array.newInstance(parameterType.getComponentType(), 0));
+					//
+				} else if (parameterType != null && parameterType.isInterface()) {
+					//
+					if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+						//
+						final List<Field> fs = FieldUtils.getAllFieldsList(getClass(ih));
+						//
+						Field f = null;
+						//
+						for (int k = 0; k < IterableUtils.size(fs); k++) {
+							//
+							if ((f = IterableUtils.get(fs, k)) == null) {
+								//
+								continue;
+								//
+							} // if
+								//
+							if (Objects.equals(f.getType(), Boolean.class)) {
+								//
+								Narcissus.setField(ih, f, Boolean.TRUE);
+								//
+							} // if
+								//
+						} // for
+							//
+					} // if
+						//
+					add(collection, Reflection.newProxy(parameterType, ih = ObjectUtils.getIfNull(ih, IH::new)));
+					//
+				} else if (Objects.equals(parameterType, Class.class)) {
+					//
+					add(collection, Class.class);
+					//
+				} else if (Objects.equals(parameterType, DateFormat.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(SimpleDateFormat.class));
+					//
+				} else if (Objects.equals(parameterType, X509Certificate.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(Class.forName("sun.security.x509.X509CertImpl")));
+					//
+				} else if (Objects.equals(parameterType, Integer.TYPE)) {
+					//
+					add(collection, Integer.valueOf(0));
+					//
+				} else {
+					//
+					add(collection, Narcissus.allocateInstance(parameterType));
+					//
+				} // if
+					//
+			} // for
+				//
+			result = Narcissus.invokeStaticMethod(m, toArray(collection));
+			//
+			toString = Objects.toString(m);
+			//
+			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), m.getReturnType())
+					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "getClass"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))) {
+				//
+				Assert.assertNotNull(result, toString);
+				//
+			} else {
+				//
+				Assert.assertNull(result, toString);
+				//
+			} // if
+				//
+		} // for
+			//
+	}
+
+	private static String getName(final Member instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_NAME, null, instance);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof String) {
+				return (String) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	private static String getName(final Class<?> instance) {
+		return instance != null ? instance.getName() : null;
+	}
+
+	private static Object invoke(final Method method, final Object instance, final Object... args)
+			throws IllegalAccessException, InvocationTargetException {
+		return method != null && method.getDeclaringClass() != null ? method.invoke(instance, args) : null;
+	}
+
+	private static Class<?> getClass(final Object instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_CLASS, null, instance);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof Class) {
+				return (Class<?>) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	private static <E> void add(final Collection<E> instance, final E item) {
+		if (instance != null) {
+			instance.add(item);
+		}
+	}
+
+	private static Class<?>[] getParameterTypes(final Executable instance) {
+		return instance != null ? instance.getParameterTypes() : null;
+	}
+
+	private static void clear(final Collection<?> instance) {
+		if (instance != null) {
+			instance.clear();
+		}
+	}
+
+	private static boolean contains(final Collection<?> instance, final Object item) {
+		return instance != null && instance.contains(item);
+	}
+
+	private static Object[] toArray(final Collection<?> instance) {
+		return instance != null ? instance.toArray() : null;
+	}
+
+}
