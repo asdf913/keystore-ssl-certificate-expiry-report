@@ -1,6 +1,8 @@
 package org.apache.commons.lang3;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
@@ -8,6 +10,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
@@ -305,6 +308,10 @@ class KeystoreCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, X509Certificate.class)) {
 					//
 					add(collection, Narcissus.allocateInstance(Class.forName("sun.security.x509.X509CertImpl")));
+					//
+				} else if (Objects.equals(parameterType, InputStream.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(ByteArrayInputStream.class));
 					//
 				} else if (Objects.equals(parameterType, Integer.TYPE)) {
 					//

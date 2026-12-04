@@ -98,16 +98,10 @@ public class KeystoreCertificateExpiryReport {
 		//
 		try (final InputStream is = new FileInputStream(file)) {
 			//
-			Enumeration<String> aliases = null;
+			load(keyStore, is, toCharArray(MapUtils.getObject(map, "password")));
 			//
-			if (keyStore != null) {
-				//
-				keyStore.load(is, toCharArray(MapUtils.getObject(map, "password")));
-				//
-				aliases = keyStore.aliases();
-				//
-			} // if
-				//
+			final Enumeration<String> aliases = aliases(keyStore);
+			//
 			String alias = null;
 			//
 			Certificate certificate = null;
@@ -151,6 +145,50 @@ public class KeystoreCertificateExpiryReport {
 			} // if
 				//
 		} // try
+			//
+	}
+
+	private static Enumeration<String> aliases(final KeyStore instance) throws KeyStoreException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null
+				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+						? instance.aliases()
+						: null;
+		//
+	}
+
+	private static void load(final KeyStore instance, final InputStream is, final char[] password)
+			throws NoSuchAlgorithmException, CertificateException, IOException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "keyStoreSpi")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.load(is, password);
+			//
+		} // if
 			//
 	}
 
