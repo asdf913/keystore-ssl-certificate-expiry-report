@@ -38,10 +38,14 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.github.toolfactory.narcissus.Narcissus;
 
 public class KeystoreCertificateExpiryReport {
+
+	private static final Logger LOG = LoggerFactory.getLogger(KeystoreCertificateExpiryReport.class);
 
 	public static void main(final String[] args)
 			throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException, ParseException {
@@ -50,7 +54,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		if (MapUtils.isEmpty(map)) {
 			//
-			System.out.println("Please pass the file name");
+			info(LOG, "Please pass the file name");
 			//
 			return;
 			//
@@ -58,7 +62,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 		//
-		System.out.println("file=" + getAbsolutePath(file));
+		info(LOG, "file={}", getAbsolutePath(file));
 		//
 		Date date = null;
 		//
@@ -74,7 +78,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		//
-		System.out.println("date=" + format(df, date));
+		info(LOG, "date={}", format(df, date));
 		//
 		final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 		//
@@ -125,8 +129,8 @@ public class KeystoreCertificateExpiryReport {
 				//
 				for (final Entry<String, X509Certificate> entry : x509CertificateMap.entrySet()) {
 					//
-					System.out.println(StringUtils.rightPad(getKey(entry), maxKeyLength) + " "
-							+ format(df, getNotAfter(getValue(entry))));
+					info(LOG, "{} {}", StringUtils.rightPad(getKey(entry), maxKeyLength),
+							format(df, getNotAfter(getValue(entry))));
 					//
 				} // for
 					//
@@ -134,6 +138,12 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static void info(final Logger instance, final String format, final Object... arguments) {
+		if (instance != null) {
+			instance.info(format, arguments);
+		}
 	}
 
 	private static Certificate getCertificate(final KeyStore instance, final String alias) throws KeyStoreException {

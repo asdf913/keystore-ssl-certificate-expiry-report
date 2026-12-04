@@ -72,6 +72,12 @@ class KeystoreCertificateExpiryReportTest {
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
 			//
+			if (Objects.equals(getReturnType(method), Void.TYPE)) {
+				//
+				return null;
+				//
+			} // if
+				//
 			final String name = getName(method);
 			//
 			if (proxy instanceof Map) {
@@ -151,6 +157,10 @@ class KeystoreCertificateExpiryReportTest {
 		//
 	}
 
+	private static Class<?> getReturnType(final Method instance) {
+		return instance != null ? instance.getReturnType() : null;
+	}
+
 	@Test
 	private void testMain()
 			throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException, ParseException {
@@ -205,7 +215,7 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			toString = Objects.toString(m);
 			//
-			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), m.getReturnType())) {
+			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -309,7 +319,7 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			toString = Objects.toString(m);
 			//
-			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), m.getReturnType())
+			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
 					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "getClass"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
