@@ -169,6 +169,9 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=.", "date=2001-02-03" });
 		//
+		Assert.assertThrows(IOException.class,
+				() -> KeystoreCertificateExpiryReport.main(new String[] { "file=pom.xml" }));
+		//
 	}
 
 	@Test

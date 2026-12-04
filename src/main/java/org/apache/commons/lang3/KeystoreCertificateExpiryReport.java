@@ -54,7 +54,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		if (MapUtils.isEmpty(map)) {
 			//
-			info(LOG, "Please pass the file name");
+			info(LOG, "Please pass a file");
 			//
 			return;
 			//
@@ -62,6 +62,20 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 		//
+		if (file == null || !file.exists() || !file.isFile()) {
+			//
+			info(LOG, "Please pass a valid file");
+			//
+			return;
+			//
+		} else if (!file.canRead()) {
+			//
+			info(LOG, "Please pass a readable file");
+			//
+			return;
+			//
+		} // if
+			//
 		info(LOG, "file={}", getAbsolutePath(file));
 		//
 		Date date = null;
@@ -82,8 +96,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 		//
-		try (final InputStream is = testAndApply(x -> x != null && x.exists() && x.isFile() && x.canRead(), file,
-				FileInputStream::new, null)) {
+		try (final InputStream is = new FileInputStream(file)) {
 			//
 			Enumeration<String> aliases = null;
 			//
