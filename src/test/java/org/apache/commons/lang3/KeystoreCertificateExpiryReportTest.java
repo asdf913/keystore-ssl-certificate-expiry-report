@@ -83,9 +83,15 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			final String name = getName(method);
 			//
+			if (proxy instanceof Iterable && Objects.equals(name, "iterator")) {
+				//
+				return null;
+				//
+			} // if
+				//
 			if (proxy instanceof Map) {
 				//
-				if (contains(Arrays.asList("put", "keySet"), name)) {
+				if (contains(Arrays.asList("put", "keySet", "entrySet"), name)) {
 					//
 					return null;
 					//

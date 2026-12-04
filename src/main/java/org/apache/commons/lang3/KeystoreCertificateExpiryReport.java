@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -361,13 +362,12 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // while
 				//
-			if (x509CertificateMap != null && x509CertificateMap.entrySet() != null
-					&& x509CertificateMap.entrySet().iterator() != null) {
+			if (iterator(entrySet(x509CertificateMap)) != null) {
 				//
 				final int maxKeyLength = orElse(max(mapToInt(stream(keySet(x509CertificateMap)), StringUtils::length)),
 						0);
 				//
-				for (final Entry<String, X509Certificate> entry : x509CertificateMap.entrySet()) {
+				for (final Entry<String, X509Certificate> entry : entrySet(x509CertificateMap)) {
 					//
 					info(LOG, "{} {}", StringUtils.rightPad(getKey(entry), maxKeyLength),
 							format(df, getNotAfter(getValue(entry))));
@@ -378,6 +378,14 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <K, V> Collection<Entry<K, V>> entrySet(final Map<K, V> instance) {
+		return instance != null ? instance.entrySet() : null;
+	}
+
+	private static <T> Iterator<T> iterator(final Iterable<T> instance) {
+		return instance != null ? instance.iterator() : null;
 	}
 
 	private static Enumeration<String> aliases(final KeyStore instance) throws KeyStoreException {
