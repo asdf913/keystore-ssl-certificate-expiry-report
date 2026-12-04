@@ -16,6 +16,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -54,7 +55,7 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey;
+		private Boolean test, containsKey, hasMoreElements;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -109,6 +110,18 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof Enumeration) {
+				//
+				if (Objects.equals(name, "hasMoreElements")) {
+					//
+					return hasMoreElements;
+					//
+				} else if (Objects.equals(name, "nextElement")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} // if
 				//
 			throw new Throwable(name);

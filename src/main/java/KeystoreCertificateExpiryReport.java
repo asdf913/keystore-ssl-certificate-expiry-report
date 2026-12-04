@@ -100,9 +100,9 @@ public class KeystoreCertificateExpiryReport {
 			//
 			Map<String, X509Certificate> x509CertificateMap = null;
 			//
-			while (aliases != null && aliases.hasMoreElements() && keyStore != null) {
+			while (hasMoreElements(aliases) && keyStore != null) {
 				//
-				if ((certificate = keyStore.getCertificate(alias = aliases.nextElement())) == null) {
+				if ((certificate = keyStore.getCertificate(alias = nextElement(aliases))) == null) {
 					//
 					continue;
 					//
@@ -135,6 +135,14 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <E> E nextElement(final Enumeration<E> instance) {
+		return instance != null ? instance.nextElement() : null;
+	}
+
+	private static boolean hasMoreElements(final Enumeration<?> instance) {
+		return instance != null && instance.hasMoreElements();
 	}
 
 	private static <K> K getKey(final Entry<K, ?> instance) {
