@@ -100,9 +100,9 @@ public class KeystoreCertificateExpiryReport {
 			//
 			Map<String, X509Certificate> x509CertificateMap = null;
 			//
-			while (hasMoreElements(aliases) && keyStore != null) {
+			while (hasMoreElements(aliases)) {
 				//
-				if ((certificate = keyStore.getCertificate(alias = nextElement(aliases))) == null) {
+				if ((certificate = getCertificate(keyStore, alias = nextElement(aliases))) == null) {
 					//
 					continue;
 					//
@@ -135,6 +135,27 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Certificate getCertificate(final KeyStore instance, final String alias) throws KeyStoreException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null
+				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+						? instance.getCertificate(alias)
+						: null;
+		//
 	}
 
 	private static <E> E nextElement(final Enumeration<E> instance) {
