@@ -18,12 +18,14 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Collector;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -32,6 +34,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import com.google.common.reflect.Reflection;
@@ -40,7 +43,8 @@ import io.github.toolfactory.narcissus.Narcissus;
 
 class KeystoreCertificateExpiryReportTest {
 
-	private static Method METHOD_GET_NAME, METHOD_GET_CLASS = null;
+	private static Method METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST, METHOD_TO_CHAR_ARRAY,
+			METHOD_COLLECT = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -50,6 +54,14 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_GET_NAME = clz.getDeclaredMethod("getName", Member.class)).setAccessible(true);
 		//
 		(METHOD_GET_CLASS = clz.getDeclaredMethod("getClass", Object.class)).setAccessible(true);
+		//
+		(METHOD_TO_MAP = clz.getDeclaredMethod("toMap", String[].class)).setAccessible(true);
+		//
+		(METHOD_CAST = clz.getDeclaredMethod("cast", Class.class, Object.class)).setAccessible(true);
+		//
+		(METHOD_TO_CHAR_ARRAY = clz.getDeclaredMethod("toCharArray", String.class)).setAccessible(true);
+		//
+		(METHOD_COLLECT = clz.getDeclaredMethod("collect", Stream.class, Collector.class)).setAccessible(true);
 		//
 	}
 
@@ -128,6 +140,15 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		}
 
+	}
+
+	private IH ih = null;
+
+	@BeforeMethod
+	private void beforeMethod() {
+		//
+		ih = new IH();
+		//
 	}
 
 	@Test
@@ -214,8 +235,6 @@ class KeystoreCertificateExpiryReportTest {
 		Class<?> parameterType = null;
 		//
 		String toString, name = null;
-		//
-		IH ih = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
@@ -367,6 +386,47 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static Object[] toArray(final Collection<?> instance) {
 		return instance != null ? instance.toArray() : null;
+	}
+
+	@Test
+	private void testToMap() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { "=" }),
+				Collections.singletonMap("", ""));
+		//
+		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { "==" }),
+				Collections.singletonMap("", "="));
+		//
+		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { " =" }),
+				Collections.singletonMap(" ", ""));
+		//
+		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { " ==" }),
+				Collections.singletonMap(" ", "="));
+		//
+	}
+
+	@Test
+	private void testCast() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_CAST, null, Object.class, ""), "");
+		//
+	}
+
+	@Test
+	private void testToCharArray() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_TO_CHAR_ARRAY, null, ""), new char[] {});
+		//
+	}
+
+	@Test
+	private void testCollect() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_COLLECT, null, Stream.empty(), null));
+		//
+		Assert.assertNull(invoke(METHOD_COLLECT, null,
+				Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
+		//
 	}
 
 }
