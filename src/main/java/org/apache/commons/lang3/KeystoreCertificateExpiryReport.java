@@ -124,8 +124,9 @@ public class KeystoreCertificateExpiryReport {
 					//
 				} // if
 					//
-				if ((x509Certificate = cast(X509Certificate.class, certificate)) != null
-						&& DateUtils.truncatedCompareTo(getNotAfter(x509Certificate), date, Calendar.DATE) <= 0) {
+				if (DateUtils.truncatedCompareTo(
+						getNotAfter(x509Certificate = cast(X509Certificate.class, certificate)), date,
+						Calendar.DATE) <= 0) {
 					//
 					put(x509CertificateMap = ObjectUtils.getIfNull(x509CertificateMap, LinkedHashMap::new), alias,
 							x509Certificate);
