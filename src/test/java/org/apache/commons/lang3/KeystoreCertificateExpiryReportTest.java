@@ -40,6 +40,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import com.google.common.collect.Multimap;
 import com.google.common.reflect.Reflection;
 
 import io.github.toolfactory.narcissus.Narcissus;
@@ -159,6 +160,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
+			} else if (proxy instanceof Multimap && Objects.equals(name, "get")) {
+				//
+				return null;
+				//
 			} // if
 				//
 			throw new Throwable(name);

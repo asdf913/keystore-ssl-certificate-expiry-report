@@ -277,9 +277,9 @@ public class KeystoreCertificateExpiryReport {
 			//
 			boolean valid = true;
 			//
-			for (int i = 0; i < IterableUtils.size(keys) && multimap != null; i++) {
+			for (int i = 0; i < IterableUtils.size(keys); i++) {
 				//
-				if (IterableUtils.size(collection = multimap.get(IterableUtils.get(keys, i))) == 1) {
+				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
 					//
 					if (((integer = IterableUtils.get(collection, 0)) == null || dis.readInt() != integer.intValue())
 							&& !(valid = false)) {
@@ -374,6 +374,10 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <K, V> Collection<V> get(final Multimap<K, V> instance, final K key) {
+		return instance != null ? instance.get(key) : null;
 	}
 
 	private static <E> void add(final Collection<E> instance, final E item) {
