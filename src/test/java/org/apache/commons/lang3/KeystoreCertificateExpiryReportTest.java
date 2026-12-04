@@ -1,8 +1,11 @@
 package org.apache.commons.lang3;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
@@ -10,12 +13,9 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.cert.CertificateException;
+import java.lang.reflect.Modifier;
 import java.security.cert.X509Certificate;
 import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,6 +32,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.collections4.IterableUtils;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.Assert;
@@ -164,16 +165,98 @@ class KeystoreCertificateExpiryReportTest {
 	}
 
 	@Test
-	private void testMain()
-			throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException, ParseException {
+	private void testMain() throws Throwable {
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=." });
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=.", "date=2001-02-03" });
 		//
-		Assert.assertThrows(IOException.class,
-				() -> KeystoreCertificateExpiryReport.main(new String[] { "file=pom.xml" }));
+		KeystoreCertificateExpiryReport.main(new String[] { "file=pom.xml" });
 		//
+		File file = null;
+		//
+		try {
+			//
+			if ((file = File.createTempFile(nextAlphabetic(RandomStringUtils.secureStrong(), 3), null)) != null) {
+				//
+				final Class<?> clz = Class.forName("sun.security.provider.JavaKeyStore");
+				//
+				Field field = getDeclaredField(clz, "MAGIC");
+				//
+				Integer magic = null;
+				//
+				if (field != null && Modifier.isStatic(field.getModifiers())
+						&& Objects.equals(field.getType(), Integer.TYPE)) {
+					//
+					try (final OutputStream os = new FileOutputStream(file);
+							final DataOutputStream dos = new DataOutputStream(os)) {
+						//
+						final int temp = Narcissus.getStaticIntField(getDeclaredField(clz, "MAGIC"));
+						//
+						dos.writeInt(temp);
+						//
+						magic = Integer.valueOf(temp);
+						//
+					} // try
+						//
+				} // if
+					//
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + file.getAbsolutePath() });
+				//
+				final Field[] fs = clz != null ? clz.getDeclaredFields() : null;
+				//
+				String name = null;
+				//
+				int[] ints = null;
+				//
+				for (int i = 0; fs != null && i < fs.length; i++) {
+					//
+					if ((field = ArrayUtils.get(fs, i)) == null || (name = getName(field)) == null
+							|| !name.startsWith("VERSION_") || !Objects.equals(field.getType(), Integer.TYPE)
+							|| !Modifier.isStatic(field.getModifiers())) {
+						//
+						continue;
+						//
+					} // if
+						//
+					ints = ArrayUtils.add(ints, Narcissus.getStaticIntField(field));
+					//
+				} // for
+					//
+				if (ints != null && ints.length > 0) {
+					//
+					try (final OutputStream os = new FileOutputStream(file);
+							final DataOutputStream dos = new DataOutputStream(os)) {
+						//
+						if (magic != null) {
+							//
+							dos.writeInt(magic.intValue());
+							//
+						} // if
+							//
+						dos.writeInt(Arrays.stream(ints).max().orElse(0) + 1);
+						//
+					} // try
+						//
+					KeystoreCertificateExpiryReport.main(new String[] { "file=" + file.getAbsolutePath() });
+					//
+				} // for
+			} // if
+				//
+		} finally {
+			//
+			FileUtils.deleteQuietly(file);
+			//
+		} // try
+			//
+	}
+
+	private static Field getDeclaredField(final Class<?> instance, final String name) throws NoSuchFieldException {
+		return instance != null ? instance.getDeclaredField(name) : null;
+	}
+
+	private static String nextAlphabetic(final RandomStringUtils instance, final int count) {
+		return instance != null ? instance.nextAlphabetic(count) : null;
 	}
 
 	@Test

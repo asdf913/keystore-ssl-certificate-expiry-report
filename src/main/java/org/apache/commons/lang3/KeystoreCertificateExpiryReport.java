@@ -1,5 +1,6 @@
 package org.apache.commons.lang3;
 
+import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -18,12 +19,16 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -33,13 +38,22 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.google.common.collect.LinkedHashMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
 
 import io.github.toolfactory.narcissus.Narcissus;
 
@@ -47,8 +61,113 @@ public class KeystoreCertificateExpiryReport {
 
 	private static final Logger LOG = LoggerFactory.getLogger(KeystoreCertificateExpiryReport.class);
 
-	public static void main(final String[] args)
-			throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException, ParseException {
+	private static class MethodVisitorImpl extends MethodVisitor {
+
+		private boolean athrowFound = false;
+
+		private boolean dataInputStreamReadIntFound = false;
+
+		private Multimap<Integer, Integer> multimap = null;
+
+		private int lastOpcode, varIndex;
+
+		private MethodVisitorImpl() {
+			super(Opcodes.ASM9);
+		}
+
+		@Override
+		public void visitInsn(final int opcode) {
+			//
+			if (!dataInputStreamReadIntFound || athrowFound) {
+				//
+				return;
+				//
+			} // if
+				//
+			if (opcode == Opcodes.ATHROW) {
+				//
+				athrowFound = true;
+				//
+			} // if
+				//
+			if (lastOpcode == Opcodes.ILOAD) {
+				//
+				if (opcode == Opcodes.ICONST_1) {
+					//
+					put(multimap = ObjectUtils.getIfNull(multimap, LinkedHashMultimap::create),
+							Integer.valueOf(varIndex), Integer.valueOf(1));
+					//
+				} else if (opcode == Opcodes.ICONST_2) {
+					//
+					put(multimap = ObjectUtils.getIfNull(multimap, LinkedHashMultimap::create),
+							Integer.valueOf(varIndex), Integer.valueOf(2));
+					//
+				} // if
+					//
+			} // if
+				//
+		}
+
+		@Override
+		public void visitLdcInsn(final Object value) {
+			//
+			if (athrowFound) {
+				//
+				return;
+				//
+			} // if
+				//
+			if (Boolean.logicalAnd(lastOpcode == Opcodes.ILOAD, value instanceof Integer)) {
+				//
+				put(multimap = ObjectUtils.getIfNull(multimap, LinkedHashMultimap::create), Integer.valueOf(varIndex),
+						cast(Integer.class, value));
+			} // if
+				//
+		}
+
+		private static <K, V> void put(final Multimap<K, V> instance, final K key, final V value) {
+			if (instance != null) {
+				instance.put(key, value);
+			}
+		}
+
+		@Override
+		public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+			//
+			if (!dataInputStreamReadIntFound && Objects.equals(owner, "java/io/DataInputStream")
+					&& Objects.equals(name, "readInt")) {
+				//
+				dataInputStreamReadIntFound = true;
+				//
+			} // if
+				//
+			if (!dataInputStreamReadIntFound) {
+				//
+				return;
+				//
+			} // if
+				//
+		}
+
+		@Override
+		public void visitVarInsn(final int opcode, final int varIndex) {
+			//
+			if (Boolean.logicalOr(athrowFound, !dataInputStreamReadIntFound)) {
+				//
+				return;
+				//
+			} // if
+				//
+			lastOpcode = opcode;
+			//
+			this.varIndex = varIndex;
+			//
+		}
+
+	}
+
+	public static void main(final String[] args) throws KeyStoreException, IOException, NoSuchAlgorithmException,
+			CertificateException, ParseException, ClassNotFoundException {
 		//
 		final Map<String, String> map = toMap(args);
 		//
@@ -96,6 +215,119 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 		//
+		final Class<?> clz = Class.forName("sun.security.provider.JavaKeyStore");
+		//
+		Multimap<Integer, Integer> multimap = null;
+		//
+		try (final InputStream is = clz != null
+				? clz.getResourceAsStream(String.format("/%1$s.class", clz.getName().replace('.', '/')))
+				: null;) {
+			//
+			final ClassReader cr = new ClassReader(is);
+			//
+			final MethodVisitorImpl mvi = new MethodVisitorImpl();
+			//
+			cr.accept(new ClassVisitor(Opcodes.ASM9) {
+
+				@Override
+				public MethodVisitor visitMethod(final int access, final String name, final String descriptor,
+						final String signature, final String[] exceptions) {
+					//
+					return Objects.equals(name, "engineLoad") ? mvi
+							: super.visitMethod(access, name, descriptor, signature, exceptions);
+					//
+				}
+
+			}, 0);
+			//
+			if ((multimap = mvi.multimap) != null) {
+				//
+				final Optional<Integer> optional = stream(multimap.keySet()).min(ObjectUtils::compare);
+				//
+				if (optional != null && optional.isPresent() && optional.get() != null) {
+					//
+					multimap = stream(multimap.entries()).collect(Multimaps.toMultimap(entry -> {
+						//
+						final Integer key = getKey(entry);
+						//
+						return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
+						//
+					}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
+
+				} // if
+					//
+			} // if
+				//
+		} // try
+			//
+		try (final InputStream is = new FileInputStream(file); final DataInputStream dis = new DataInputStream(is)) {
+			//
+			final List<Integer> keys = multimap != null
+					? collect(stream(multimap.keySet()).sorted(), Collectors.toList())
+					: null;
+			//
+			Collection<Integer> collection = null;
+			//
+			Integer integer = null;
+			//
+			int readInt = 0;
+			//
+			Set<Boolean> booleans = null;
+			//
+			boolean valid = true;
+			//
+			for (int i = 0; i < IterableUtils.size(keys) && multimap != null; i++) {
+				//
+				if (IterableUtils.size(collection = multimap.get(IterableUtils.get(keys, i))) == 1) {
+					//
+					if (((integer = IterableUtils.get(collection, 0)) == null || dis.readInt() != integer.intValue())
+							&& !(valid = false)) {
+						//
+						break;
+						//
+					} // if
+						//
+				} else if (IterableUtils.size(collection) > 1) {
+					//
+					if (dis.available() == 0 && !(valid = false)) {
+						//
+						break;
+						//
+					} // if
+						//
+					readInt = dis.readInt();
+					//
+					for (int j = 0; j < IterableUtils.size(collection); j++) {
+						//
+						if ((booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new)) != null) {
+							//
+							booleans.add((integer = IterableUtils.get(collection, j)) != null
+									&& integer.intValue() == readInt);
+							//
+						} // if
+							//
+					} // for
+						//
+					if (!(valid = !CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE)))) {
+						//
+						break;
+						//
+					} // if
+						//
+				} // if
+					//
+			} // for
+				//
+			if (!valid) {
+				//
+				info(LOG, "Please pass a valid keystore file");
+				//
+				return;
+				//
+			} // if
+				//
+		} // try
+			//
 		try (final InputStream is = new FileInputStream(file)) {
 			//
 			load(keyStore, is, toCharArray(MapUtils.getObject(map, "password")));
