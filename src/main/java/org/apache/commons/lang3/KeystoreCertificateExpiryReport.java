@@ -300,13 +300,9 @@ public class KeystoreCertificateExpiryReport {
 					//
 					for (int j = 0; j < IterableUtils.size(collection); j++) {
 						//
-						if ((booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new)) != null) {
-							//
-							booleans.add((integer = IterableUtils.get(collection, j)) != null
-									&& integer.intValue() == readInt);
-							//
-						} // if
-							//
+						add(booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new),
+								(integer = IterableUtils.get(collection, j)) != null && integer.intValue() == readInt);
+						//
 					} // for
 						//
 					if (!(valid = !CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE)))) {
@@ -378,6 +374,12 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <E> void add(final Collection<E> instance, final E item) {
+		if (instance != null) {
+			instance.add(item);
+		}
 	}
 
 	private static <K, V> Collection<Entry<K, V>> entrySet(final Map<K, V> instance) {

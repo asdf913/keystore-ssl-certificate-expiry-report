@@ -47,7 +47,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST, METHOD_TO_CHAR_ARRAY,
-			METHOD_COLLECT = null;
+			METHOD_COLLECT, METHOD_ADD = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -66,11 +66,13 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_COLLECT = clz.getDeclaredMethod("collect", Stream.class, Collector.class)).setAccessible(true);
 		//
+		(METHOD_ADD = clz.getDeclaredMethod("add", Collection.class, Object.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey, hasMoreElements;
+		private Boolean test, containsKey, hasMoreElements, add;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -125,10 +127,18 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Collection && Objects.equals(name, "stream")) {
+			} else if (proxy instanceof Collection) {
 				//
-				return null;
-				//
+				if (Objects.equals(name, "stream")) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "add")) {
+					//
+					return add;
+					//
+				} // if
+					//
 			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
 				//
 				return null;
@@ -266,7 +276,7 @@ class KeystoreCertificateExpiryReportTest {
 	}
 
 	@Test
-	private void testNull() {
+	private void testNull() throws Throwable {
 		//
 		final Method[] ms = KeystoreCertificateExpiryReport.class.getDeclaredMethods();
 		//
@@ -472,9 +482,11 @@ class KeystoreCertificateExpiryReportTest {
 		}
 	}
 
-	private static <E> void add(final Collection<E> instance, final E item) {
-		if (instance != null) {
-			instance.add(item);
+	private static <E> void add(final Collection<E> instance, final E item) throws Throwable {
+		try {
+			invoke(METHOD_ADD, null, instance, item);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
 		}
 	}
 
