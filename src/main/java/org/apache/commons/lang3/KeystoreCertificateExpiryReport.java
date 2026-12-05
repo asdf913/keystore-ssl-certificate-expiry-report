@@ -354,7 +354,9 @@ public class KeystoreCertificateExpiryReport {
 	private static boolean isValidKeyStore(final File file, final Multimap<Integer, Integer> multimap)
 			throws IOException {
 		//
-		try (final InputStream is = testAndApply(f -> exists(f) && isFile(f), file, FileInputStream::new, null);
+		try (final InputStream is = testAndApply(
+				f -> and(f, KeystoreCertificateExpiryReport::exists, KeystoreCertificateExpiryReport::isFile), file,
+				FileInputStream::new, null);
 				final DataInputStream dis = testAndApply(Objects::nonNull, is, DataInputStream::new, null)) {
 			//
 			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
@@ -411,6 +413,10 @@ public class KeystoreCertificateExpiryReport {
 			//
 		} // try
 			//
+	}
+
+	private static <T> boolean and(final T value, final Predicate<T> a, final Predicate<T> b) {
+		return test(a, value) && test(b, value);
 	}
 
 	private static <K, V> Collection<Entry<K, V>> entries(final Multimap<K, V> instance) {
