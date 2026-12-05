@@ -362,19 +362,17 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
 			//
-			boolean valid = true;
-			//
 			for (int i = 0; i < IterableUtils.size(keys); i++) {
 				//
-				if (!isValidKeyStore(get(multimap, IterableUtils.get(keys, i)), dis) && !(valid = false)) {
+				if (!isValidKeyStore(get(multimap, IterableUtils.get(keys, i)), dis)) {
 					//
-					break;
+					return false;
 					//
 				} // if
 					//
 			} // for
 				//
-			return and(valid, () -> available(dis) >= 4);
+			return available(dis) >= 4;
 			//
 		} // try
 			//
