@@ -5,6 +5,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
@@ -70,7 +74,16 @@ public class KeystoreCertificateExpiryReport {
 
 		private Multimap<Integer, Integer> multimap = null;
 
-		private int lastOpcode, varIndex;
+		@Target(ElementType.FIELD)
+		@Retention(RetentionPolicy.RUNTIME)
+		private @interface Note {
+			String value();
+		}
+
+		@Note("Last Opcode")
+		private int lastOpcode;
+
+		private int varIndex;
 
 		private MethodVisitorImpl() {
 			super(Opcodes.ASM9);
