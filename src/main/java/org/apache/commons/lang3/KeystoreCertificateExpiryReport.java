@@ -243,7 +243,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			if ((multimap = mvi.multimap) != null) {
 				//
-				final Optional<Integer> optional = stream(multimap.keySet()).min(ObjectUtils::compare);
+				final Optional<Integer> optional = stream(keySet(multimap)).min(ObjectUtils::compare);
 				//
 				if (optional != null && optional.isPresent() && optional.get() != null) {
 					//
@@ -263,9 +263,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		try (final InputStream is = new FileInputStream(file); final DataInputStream dis = new DataInputStream(is)) {
 			//
-			final List<Integer> keys = multimap != null
-					? collect(stream(multimap.keySet()).sorted(), Collectors.toList())
-					: null;
+			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
 			//
 			Collection<Integer> collection = null;
 			//
@@ -493,6 +491,10 @@ public class KeystoreCertificateExpiryReport {
 		return instance != null ? instance.mapToInt(mapper) : null;
 	}
 
+	private static <K> Set<K> keySet(final Multimap<K, ?> instance) {
+		return instance != null ? instance.keySet() : null;
+	}
+
 	private static <K> Set<K> keySet(final Map<K, ?> instance) {
 		return instance != null ? instance.keySet() : null;
 	}
@@ -613,6 +615,10 @@ public class KeystoreCertificateExpiryReport {
 
 	private static String getName(final Member instance) {
 		return instance != null ? instance.getName() : null;
+	}
+
+	private static <T> Stream<T> sorted(final Stream<T> instance) {
+		return instance != null ? instance.sorted() : instance;
 	}
 
 	private static <T, R, A> R collect(final Stream<T> instance, final Collector<? super T, A, R> collector) {

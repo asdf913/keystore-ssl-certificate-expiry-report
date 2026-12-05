@@ -122,7 +122,7 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					return null;
 					//
-				} else if (Objects.equals(name, "filter")) {
+				} else if (contains(Arrays.asList("filter", "sorted"), name)) {
 					//
 					return proxy;
 					//
@@ -160,7 +160,7 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Multimap && Objects.equals(name, "get")) {
+			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet"), name)) {
 				//
 				return null;
 				//
@@ -436,7 +436,9 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "getClass"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "sorted"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
