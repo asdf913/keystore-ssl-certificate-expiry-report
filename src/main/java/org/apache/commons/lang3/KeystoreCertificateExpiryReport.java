@@ -65,7 +65,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 public class KeystoreCertificateExpiryReport {
 
 	private static final Logger LOG = LoggerFactory.getLogger(KeystoreCertificateExpiryReport.class);
-	
+
 	private static final String VALUE = "value";
 
 	private static class MethodVisitorImpl extends MethodVisitor {
@@ -197,7 +197,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 		//
-		if (file == null || !file.exists() || !file.isFile()) {
+		if (!exists(file) || !isFile(file)) {
 			//
 			info(LOG, "Please pass a valid file");
 			//
@@ -386,6 +386,14 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean isFile(final File instance) {
+		return instance != null && instance.getPath() != null && instance.isFile();
+	}
+
+	private static boolean exists(final File instance) {
+		return instance != null && instance.getPath() != null && instance.exists();
 	}
 
 	private static InputStream getResourceAsStream(final Class<?> clz, final String name) {

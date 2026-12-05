@@ -48,7 +48,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
-			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD = null;
+			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -70,6 +70,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_COLLECT = clz.getDeclaredMethod("collect", Stream.class, Collector.class)).setAccessible(true);
 		//
 		(METHOD_ADD = clz.getDeclaredMethod("add", Collection.class, Object.class)).setAccessible(true);
+		//
+		(METHOD_EXISTS = clz.getDeclaredMethod("exists", File.class)).setAccessible(true);
 		//
 	}
 
@@ -590,6 +592,13 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Assert.assertNull(invoke(METHOD_COLLECT, null,
 				Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
+		//
+	}
+
+	@Test
+	private void testExists() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_EXISTS, null, new File("a")), Boolean.FALSE);
 		//
 	}
 
