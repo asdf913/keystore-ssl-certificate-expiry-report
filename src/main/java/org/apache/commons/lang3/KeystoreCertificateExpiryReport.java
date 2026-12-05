@@ -362,14 +362,6 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
 			//
-			Collection<Integer> collection = null;
-			//
-			Integer integer = null;
-			//
-			int readInt = 0;
-			//
-			Set<Boolean> booleans = null;
-			//
 			boolean valid = true;
 			//
 			for (int i = 0; i < IterableUtils.size(keys); i++) {
