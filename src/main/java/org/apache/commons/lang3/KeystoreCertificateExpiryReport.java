@@ -197,7 +197,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 		//
-		if (!exists(file) || !isFile(file)) {
+		if (Boolean.logicalOr(!exists(file), !isFile(file))) {
 			//
 			info(LOG, "Please pass a valid file");
 			//
