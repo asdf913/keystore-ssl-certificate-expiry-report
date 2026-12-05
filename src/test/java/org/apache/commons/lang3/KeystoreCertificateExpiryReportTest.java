@@ -122,7 +122,7 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof Stream) {
 				//
-				if (contains(Arrays.asList("collect", "mapToInt"), name)) {
+				if (contains(Arrays.asList("collect", "mapToInt", "min"), name)) {
 					//
 					return null;
 					//
@@ -164,7 +164,7 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet"), name)) {
+			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet", "entries"), name)) {
 				//
 				return null;
 				//

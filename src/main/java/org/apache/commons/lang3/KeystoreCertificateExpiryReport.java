@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.Iterator;
@@ -267,22 +268,18 @@ public class KeystoreCertificateExpiryReport {
 			//
 			cr.accept(new ClassVisitorImpl(mvi), 0);
 			//
-			if ((multimap = mvi.multimap) != null) {
+			final Optional<Integer> optional = min(stream(keySet(multimap = mvi.multimap)), ObjectUtils::compare);
+			//
+			if (optional != null && optional.isPresent() && optional.get() != null) {
 				//
-				final Optional<Integer> optional = stream(keySet(multimap)).min(ObjectUtils::compare);
+				multimap = collect(stream(entries(multimap)), Multimaps.toMultimap(entry -> {
+					//
+					final Integer key = getKey(entry);
+					//
+					return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
+					//
+				}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
 				//
-				if (optional != null && optional.isPresent() && optional.get() != null) {
-					//
-					multimap = stream(multimap.entries()).collect(Multimaps.toMultimap(entry -> {
-						//
-						final Integer key = getKey(entry);
-						//
-						return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
-						//
-					}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
-
-				} // if
-					//
 			} // if
 				//
 		} // try
@@ -398,6 +395,14 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <K, V> Collection<Entry<K, V>> entries(final Multimap<K, V> instance) {
+		return instance != null ? instance.entries() : null;
+	}
+
+	private static <T> Optional<T> min(final Stream<T> instance, final Comparator<? super T> comparator) {
+		return instance != null ? instance.min(comparator) : null;
 	}
 
 	private static boolean canRead(final File instance) {
