@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.function.FailableBooleanSupplier;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.Assert;
@@ -48,7 +49,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
-			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS = null;
+			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_OR = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -73,11 +74,13 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_EXISTS = clz.getDeclaredMethod("exists", File.class)).setAccessible(true);
 		//
+		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, FailableBooleanSupplier.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey, hasMoreElements, add;
+		private Boolean test, containsKey, hasMoreElements, add, getAsBoolean;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -167,6 +170,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet", "entries"), name)) {
 				//
 				return null;
+				//
+			} else if (proxy instanceof FailableBooleanSupplier && Objects.equals(name, "getAsBoolean")) {
+				//
+				return getAsBoolean;
 				//
 			} // if
 				//
@@ -340,6 +347,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Character.valueOf(' '));
 					//
+				} else if (Objects.equals(parameterType, Boolean.TYPE)) {
+					//
+					add(collection, Boolean.TRUE);
+					//
 				} else {
 					//
 					add(collection, null);
@@ -451,6 +462,10 @@ class KeystoreCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, Character.TYPE)) {
 					//
 					add(collection, Character.valueOf(' '));
+					//
+				} else if (Objects.equals(parameterType, Boolean.TYPE)) {
+					//
+					add(collection, Boolean.TRUE);
 					//
 				} else {
 					//
@@ -620,6 +635,23 @@ class KeystoreCertificateExpiryReportTest {
 	private void testExists() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertEquals(invoke(METHOD_EXISTS, null, new File("a")), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	private void testOr() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, null), Boolean.FALSE);
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.getAsBoolean = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertEquals(
+				invoke(METHOD_OR, null, Boolean.FALSE, Reflection.newProxy(FailableBooleanSupplier.class, ih)),
+				Boolean.FALSE);
 		//
 	}
 

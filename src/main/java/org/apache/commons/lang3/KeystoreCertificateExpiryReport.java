@@ -47,6 +47,7 @@ import java.util.stream.Stream;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.function.FailableBooleanSupplier;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
@@ -324,7 +325,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			if (!valid || dis.available() == 0) {
+			if (or(!valid, () -> dis.available() == 0)) {
 				//
 				info(LOG, "Please pass a valid keystore file");
 				//
@@ -383,6 +384,11 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <E extends Throwable> boolean or(final boolean b, final FailableBooleanSupplier<E> booleanSupplier)
+			throws E {
+		return b || (booleanSupplier != null && booleanSupplier.getAsBoolean());
 	}
 
 	private static <V> Multimap<Integer, V> transformKey(final Multimap<Integer, V> instance) {
