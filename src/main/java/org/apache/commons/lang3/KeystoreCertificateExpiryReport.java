@@ -68,6 +68,29 @@ public class KeystoreCertificateExpiryReport {
 
 	private static final String VALUE = "value";
 
+	private static class ClassVisitorImpl extends ClassVisitor {
+
+		private MethodVisitor mv = null;
+
+		private ClassVisitorImpl(final MethodVisitor mv) {
+			//
+			super(Opcodes.ASM9);
+			//
+			this.mv = mv;
+			//
+		}
+
+		@Override
+		public MethodVisitor visitMethod(final int access, final String name, final String descriptor,
+				final String signature, final String[] exceptions) {
+			//
+			return Objects.equals(name, "engineLoad") ? mv
+					: super.visitMethod(access, name, descriptor, signature, exceptions);
+			//
+		}
+
+	}
+
 	private static class MethodVisitorImpl extends MethodVisitor {
 
 		private boolean athrowFound = false;
@@ -242,18 +265,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final MethodVisitorImpl mvi = new MethodVisitorImpl();
 			//
-			cr.accept(new ClassVisitor(Opcodes.ASM9) {
-
-				@Override
-				public MethodVisitor visitMethod(final int access, final String name, final String descriptor,
-						final String signature, final String[] exceptions) {
-					//
-					return Objects.equals(name, "engineLoad") ? mvi
-							: super.visitMethod(access, name, descriptor, signature, exceptions);
-					//
-				}
-
-			}, 0);
+			cr.accept(new ClassVisitorImpl(mvi), 0);
 			//
 			if ((multimap = mvi.multimap) != null) {
 				//
