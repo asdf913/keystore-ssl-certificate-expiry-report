@@ -360,7 +360,7 @@ public class KeystoreCertificateExpiryReport {
 	private static boolean isValidKeyStore(final File file, final Multimap<Integer, Integer> multimap)
 			throws IOException {
 		//
-		try (final InputStream is = testAndApply(f -> f != null && f.getPath() != null && exists(f) && isFile(f), file,
+		try (final InputStream is = testAndApply(f -> getPath(f) != null && exists(f) && isFile(f), file,
 				FileInputStream::new, null);
 				final DataInputStream dis = testAndApply(Objects::nonNull, is, DataInputStream::new, null)) {
 			//
@@ -438,6 +438,10 @@ public class KeystoreCertificateExpiryReport {
 
 	private static boolean exists(final File instance) {
 		return instance != null && instance.getPath() != null && instance.exists();
+	}
+
+	private static String getPath(final File instance) {
+		return instance != null ? instance.getPath() : null;
 	}
 
 	private static InputStream getResourceAsStream(final Class<?> clz, final String name) {
