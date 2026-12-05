@@ -516,7 +516,7 @@ class KeystoreCertificateExpiryReportTest {
 	}
 
 	@Test
-	private void testToMap() throws IllegalAccessException, InvocationTargetException {
+	private void testToMap() throws Throwable {
 		//
 		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { "=" }),
 				Collections.singletonMap("", ""));
@@ -530,13 +530,26 @@ class KeystoreCertificateExpiryReportTest {
 		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { " ==" }),
 				Collections.singletonMap(" ", "="));
 		//
+		Assert.assertEquals(
+				invoke(METHOD_TO_MAP, null,
+						(Object) new String[] { cast(String.class, Narcissus.allocateInstance(String.class)) }),
+				Collections.singletonMap(" ", "="));
+		//
 	}
 
 	@Test
-	private void testCast() throws IllegalAccessException, InvocationTargetException {
+	private void testCast() throws Throwable {
 		//
-		Assert.assertEquals(invoke(METHOD_CAST, null, Object.class, ""), "");
+		Assert.assertEquals(cast(Object.class, ""), "");
 		//
+	}
+
+	private static <T> T cast(final Class<T> clz, final Object instance) throws Throwable {
+		try {
+			return (T) invoke(METHOD_CAST, null, clz, instance);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	@Test

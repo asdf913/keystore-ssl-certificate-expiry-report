@@ -549,9 +549,26 @@ public class KeystoreCertificateExpiryReport {
 		//
 		Map<String, String> map = null;
 		//
+		Field field = null;
+		//
 		for (int i = 0; i < length(ss); i++) {
 			//
-			if (Objects.equals(s = ArrayUtils.get(ss, i), "=")) {
+			if (field == null) {
+				//
+				field = testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(FieldUtils.getAllFieldsList(String.class)),
+								x -> Objects.equals(getName(x), "value")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null);
+				//
+			} // if
+				//
+			if ((s = ArrayUtils.get(ss, i)) == null || (field != null && Narcissus.getField(s, field) == null)) {
+				//
+				continue;
+				//
+			} // if
+				//
+			if (Objects.equals(s, "=")) {
 				//
 				put(map = ObjectUtils.getIfNull(map, LinkedHashMap::new), "", "");
 				//
