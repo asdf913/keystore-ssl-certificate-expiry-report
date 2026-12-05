@@ -443,10 +443,6 @@ public class KeystoreCertificateExpiryReport {
 		return instance != null && instance.getPath() != null && instance.exists();
 	}
 
-	private static String getPath(final File instance) {
-		return instance != null ? instance.getPath() : null;
-	}
-
 	private static InputStream getResourceAsStream(final Class<?> clz, final String name) {
 		//
 		if (clz == null) {
