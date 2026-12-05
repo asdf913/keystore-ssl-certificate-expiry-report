@@ -220,9 +220,8 @@ public class KeystoreCertificateExpiryReport {
 		//
 		Multimap<Integer, Integer> multimap = null;
 		//
-		try (final InputStream is = clz != null
-				? clz.getResourceAsStream(String.format("/%1$s.class", clz.getName().replace('.', '/')))
-				: null;) {
+		try (final InputStream is = getResourceAsStream(clz,
+				String.format("/%1$s.class", replace(getName(clz), '.', '/')))) {
 			//
 			final ClassReader cr = new ClassReader(is);
 			//
@@ -372,6 +371,42 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static InputStream getResourceAsStream(final Class<?> clz, final String name) {
+		//
+		if (clz == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field value = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(name))),
+						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return value == null || Narcissus.getField(name, value) != null ? clz.getResourceAsStream(name) : null;
+		//
+	}
+
+	private static String replace(final String instance, final char target, final char replacement) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "value")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.replace(target, replacement)
+				: instance;
+		//
 	}
 
 	private static <K, V> Collection<V> get(final Multimap<K, V> instance, final K key) {
@@ -628,6 +663,10 @@ public class KeystoreCertificateExpiryReport {
 		//
 		return field == null || Narcissus.getField(instance, field) != null ? instance.toCharArray() : null;
 		//
+	}
+
+	private static String getName(final Class<?> instance) {
+		return instance != null ? instance.getName() : null;
 	}
 
 	private static String getName(final Member instance) {

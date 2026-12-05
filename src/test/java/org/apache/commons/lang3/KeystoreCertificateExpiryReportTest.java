@@ -47,15 +47,17 @@ import io.github.toolfactory.narcissus.Narcissus;
 
 class KeystoreCertificateExpiryReportTest {
 
-	private static Method METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST, METHOD_TO_CHAR_ARRAY,
-			METHOD_COLLECT, METHOD_ADD = null;
+	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
+			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
 		//
 		final Class<?> clz = KeystoreCertificateExpiryReport.class;
 		//
-		(METHOD_GET_NAME = clz.getDeclaredMethod("getName", Member.class)).setAccessible(true);
+		(METHOD_GET_NAME_MEMBER = clz.getDeclaredMethod("getName", Member.class)).setAccessible(true);
+		//
+		(METHOD_GET_NAME_CLASS = clz.getDeclaredMethod("getName", Class.class)).setAccessible(true);
 		//
 		(METHOD_GET_CLASS = clz.getDeclaredMethod("getClass", Object.class)).setAccessible(true);
 		//
@@ -293,6 +295,8 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Class<?>[] parameterTypes = null;
 		//
+		Class<?> parameterType = null;
+		//
 		String toString = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
@@ -308,9 +312,13 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			for (int j = 0; j < parameterTypes.length; j++) {
 				//
-				if (Objects.equals(ArrayUtils.get(parameterTypes, j), Integer.TYPE)) {
+				if (Objects.equals(parameterType = ArrayUtils.get(parameterTypes, j), Integer.TYPE)) {
 					//
 					add(collection, Integer.valueOf(0));
+					//
+				} else if (Objects.equals(parameterType, Character.TYPE)) {
+					//
+					add(collection, Character.valueOf(' '));
 					//
 				} else {
 					//
@@ -420,6 +428,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Integer.valueOf(0));
 					//
+				} else if (Objects.equals(parameterType, Character.TYPE)) {
+					//
+					add(collection, Character.valueOf(' '));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -438,7 +450,11 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "sorted"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "getName"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "replace"), Arrays.equals(parameterTypes,
+							new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -454,7 +470,7 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static String getName(final Member instance) throws Throwable {
 		try {
-			final Object obj = invoke(METHOD_GET_NAME, null, instance);
+			final Object obj = invoke(METHOD_GET_NAME_MEMBER, null, instance);
 			if (obj == null) {
 				return null;
 			} else if (obj instanceof String) {
@@ -466,8 +482,18 @@ class KeystoreCertificateExpiryReportTest {
 		}
 	}
 
-	private static String getName(final Class<?> instance) {
-		return instance != null ? instance.getName() : null;
+	private static String getName(final Class<?> instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_NAME_CLASS, null, instance);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof String) {
+				return (String) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static Object invoke(final Method method, final Object instance, final Object... args)
