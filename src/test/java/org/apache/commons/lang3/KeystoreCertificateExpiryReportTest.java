@@ -530,10 +530,8 @@ class KeystoreCertificateExpiryReportTest {
 		Assert.assertEquals(invoke(METHOD_TO_MAP, null, (Object) new String[] { " ==" }),
 				Collections.singletonMap(" ", "="));
 		//
-		Assert.assertEquals(
-				invoke(METHOD_TO_MAP, null,
-						(Object) new String[] { cast(String.class, Narcissus.allocateInstance(String.class)) }),
-				Collections.singletonMap(" ", "="));
+		Assert.assertNull(invoke(METHOD_TO_MAP, null,
+				(Object) new String[] { cast(String.class, Narcissus.allocateInstance(String.class)) }));
 		//
 	}
 
