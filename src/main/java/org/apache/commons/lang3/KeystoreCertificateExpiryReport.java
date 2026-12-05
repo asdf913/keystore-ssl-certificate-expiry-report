@@ -375,7 +375,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
 					//
-					if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || dis.available() < 4
+					if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || available(dis) < 4
 							|| dis.readInt() != integer.intValue()) && !(valid = false)) {
 						//
 						break;
@@ -384,7 +384,7 @@ public class KeystoreCertificateExpiryReport {
 						//
 				} else if (IterableUtils.size(collection) > 1) {
 					//
-					if (dis == null || (dis.available() < 4 && !(valid = false))) {
+					if (available(dis) < 4 && !(valid = false)) {
 						//
 						break;
 						//
@@ -409,10 +409,14 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			return valid && dis != null && dis.available() >= 4;
+			return valid && available(dis) >= 4;
 			//
 		} // try
 			//
+	}
+
+	private static int available(final InputStream instance) throws IOException {
+		return instance != null ? instance.available() : 0;
 	}
 
 	private static <T> boolean and(final T value, final Predicate<T> a, final Predicate<T> b) {
