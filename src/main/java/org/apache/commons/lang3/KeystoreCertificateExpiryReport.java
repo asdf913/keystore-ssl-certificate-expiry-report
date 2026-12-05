@@ -354,8 +354,7 @@ public class KeystoreCertificateExpiryReport {
 	private static boolean isValidKeyStore(final File file, final Multimap<Integer, Integer> multimap)
 			throws IOException {
 		//
-		try (final InputStream is = testAndApply(f -> getPath(f) != null && exists(f) && isFile(f), file,
-				FileInputStream::new, null);
+		try (final InputStream is = testAndApply(f -> exists(f) && isFile(f), file, FileInputStream::new, null);
 				final DataInputStream dis = testAndApply(Objects::nonNull, is, DataInputStream::new, null)) {
 			//
 			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
