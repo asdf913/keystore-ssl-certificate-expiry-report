@@ -65,6 +65,8 @@ import io.github.toolfactory.narcissus.Narcissus;
 public class KeystoreCertificateExpiryReport {
 
 	private static final Logger LOG = LoggerFactory.getLogger(KeystoreCertificateExpiryReport.class);
+	
+	private static final String VALUE = "value";
 
 	private static class MethodVisitorImpl extends MethodVisitor {
 
@@ -396,7 +398,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 		final Field value = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(name))),
-						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		return value == null || Narcissus.getField(name, value) != null ? clz.getResourceAsStream(name) : null;
@@ -414,7 +416,7 @@ public class KeystoreCertificateExpiryReport {
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						x -> Objects.equals(getName(x), "value")), Collectors.toList()),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		return field == null || Narcissus.getField(instance, field) != null ? instance.replace(target, replacement)
@@ -605,7 +607,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				field = testAndApply(x -> IterableUtils.size(x) == 1,
 						collect(filter(stream(FieldUtils.getAllFieldsList(String.class)),
-								x -> Objects.equals(getName(x), "value")), Collectors.toList()),
+								x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
 						x -> IterableUtils.get(x, 0), null);
 				//
 			} // if
@@ -671,7 +673,7 @@ public class KeystoreCertificateExpiryReport {
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						x -> Objects.equals(getName(x), "value")), Collectors.toList()),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		return field == null || Narcissus.getField(instance, field) != null ? instance.toCharArray() : null;
