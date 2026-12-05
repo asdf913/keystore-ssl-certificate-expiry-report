@@ -332,11 +332,6 @@ public class KeystoreCertificateExpiryReport {
 			//
 	}
 
-	private static <E extends Throwable> boolean or(final boolean b, final FailableBooleanSupplier<E> booleanSupplier)
-			throws E {
-		return b || (booleanSupplier != null && booleanSupplier.getAsBoolean());
-	}
-
 	private static <V> Multimap<Integer, V> transformKey(final Multimap<Integer, V> instance) {
 		//
 		final Optional<Integer> optional = min(stream(keySet(instance)), ObjectUtils::compare);
