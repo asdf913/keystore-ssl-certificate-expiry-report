@@ -268,20 +268,8 @@ public class KeystoreCertificateExpiryReport {
 			//
 			cr.accept(new ClassVisitorImpl(mvi), 0);
 			//
-			final Optional<Integer> optional = min(stream(keySet(multimap = mvi.multimap)), ObjectUtils::compare);
+			multimap = transformKey(mvi.multimap);
 			//
-			if (optional != null && optional.isPresent() && optional.get() != null) {
-				//
-				multimap = collect(stream(entries(multimap)), Multimaps.toMultimap(entry -> {
-					//
-					final Integer key = getKey(entry);
-					//
-					return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
-					//
-				}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
-				//
-			} // if
-				//
 		} // try
 			//
 		try (final InputStream is = new FileInputStream(file); final DataInputStream dis = new DataInputStream(is)) {
@@ -395,6 +383,26 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <V> Multimap<Integer, V> transformKey(final Multimap<Integer, V> instance) {
+		//
+		final Optional<Integer> optional = min(stream(keySet(instance)), ObjectUtils::compare);
+		//
+		if (optional != null && optional.isPresent() && optional.get() != null) {
+			//
+			return collect(stream(entries(instance)), Multimaps.toMultimap(entry -> {
+				//
+				final Integer key = getKey(entry);
+				//
+				return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
+				//
+			}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
+			//
+		} // if
+			//
+		return instance;
+		//
 	}
 
 	private static <K, V> Collection<Entry<K, V>> entries(final Multimap<K, V> instance) {

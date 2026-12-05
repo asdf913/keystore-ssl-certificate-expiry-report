@@ -473,8 +473,11 @@ class KeystoreCertificateExpiryReportTest {
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getName"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "replace"), Arrays.equals(parameterTypes,
-							new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))) {
+					|| Boolean.logicalAnd(Objects.equals(name, "replace"),
+							Arrays.equals(parameterTypes,
+									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
+					|| Boolean.logicalAnd(Objects.equals(name, "transformKey"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Multimap.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
