@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.function.FailableBooleanSupplier;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.Assert;
@@ -85,7 +86,7 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey, hasMoreElements, add;
+		private Boolean test, containsKey, hasMoreElements, add, getAsBoolean;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -175,6 +176,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet", "entries"), name)) {
 				//
 				return null;
+				//
+			} else if (proxy instanceof FailableBooleanSupplier && Objects.equals(name, "getAsBoolean")) {
+				//
+				return getAsBoolean;
 				//
 			} // if
 				//
