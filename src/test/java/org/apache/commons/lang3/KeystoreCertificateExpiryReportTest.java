@@ -88,6 +88,8 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, getAsBoolean;
 
+		private Integer size;
+
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
 			//
@@ -150,6 +152,10 @@ class KeystoreCertificateExpiryReportTest {
 				} else if (Objects.equals(name, "add")) {
 					//
 					return add;
+					//
+				} else if (Objects.equals(name, "size")) {
+					//
+					return size;
 					//
 				} // if
 					//
@@ -492,6 +498,8 @@ class KeystoreCertificateExpiryReportTest {
 						//
 						Field f = null;
 						//
+						Class<?> type = null;
+						//
 						for (int k = 0; k < IterableUtils.size(fs); k++) {
 							//
 							if ((f = IterableUtils.get(fs, k)) == null) {
@@ -500,9 +508,13 @@ class KeystoreCertificateExpiryReportTest {
 								//
 							} // if
 								//
-							if (Objects.equals(f.getType(), Boolean.class)) {
+							if (Objects.equals(type = f.getType(), Boolean.class)) {
 								//
 								Narcissus.setField(ih, f, Boolean.TRUE);
+								//
+							} else if (Objects.equals(type, Integer.class)) {
+								//
+								Narcissus.setField(ih, f, Integer.valueOf(0));
 								//
 							} // if
 								//

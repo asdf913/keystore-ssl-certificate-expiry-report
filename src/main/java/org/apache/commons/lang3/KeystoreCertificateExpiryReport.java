@@ -374,38 +374,10 @@ public class KeystoreCertificateExpiryReport {
 			//
 			for (int i = 0; i < IterableUtils.size(keys); i++) {
 				//
-				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
+				if (!isValidKeyStore(get(multimap, IterableUtils.get(keys, i)), dis) && !(valid = false)) {
 					//
-					if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || available(dis) < 4
-							|| dis.readInt() != integer.intValue()) && !(valid = false)) {
-						//
-						break;
-						//
-					} // if
-						//
-				} else if (IterableUtils.size(collection) > 1) {
+					break;
 					//
-					if (available(dis) < 4 && !(valid = false)) {
-						//
-						break;
-						//
-					} // if
-						//
-					readInt = dis.readInt();
-					//
-					for (int j = 0; j < IterableUtils.size(collection); j++) {
-						//
-						add(booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new),
-								(integer = IterableUtils.get(collection, j)) != null && integer.intValue() == readInt);
-						//
-					} // for
-						//
-					if (!(valid = !CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE)))) {
-						//
-						break;
-						//
-					} // if
-						//
 				} // if
 					//
 			} // for
@@ -414,6 +386,52 @@ public class KeystoreCertificateExpiryReport {
 			//
 		} // try
 			//
+	}
+
+	private static boolean isValidKeyStore(final Collection<Integer> collection, final DataInputStream dis)
+			throws IOException {
+		//
+		Integer integer = null;
+		//
+		if (IterableUtils.size(collection) == 1) {
+			//
+			if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || available(dis) < 4
+					|| dis.readInt() != integer.intValue())) {
+				//
+				return false;
+				//
+			} // if
+				//
+		} else if (IterableUtils.size(collection) > 1) {
+			//
+			if (available(dis) < 4) {
+				//
+				return false;
+				//
+			} // if
+				//
+			final int readInt = dis.readInt();
+			//
+			Set<Boolean> booleans = null;
+			//
+			for (int j = 0; j < IterableUtils.size(collection); j++) {
+				//
+				add(booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new),
+						(integer = IterableUtils.get(collection, j)) != null && integer.intValue() == readInt);
+				//
+			} // for
+				//
+			if (CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE))) {
+				//
+				return false;
+				//
+			} // if
+				//
+		} // if
+			//
+		return true;
+		//
+
 	}
 
 	private static <E extends Throwable> boolean and(final boolean condition,
