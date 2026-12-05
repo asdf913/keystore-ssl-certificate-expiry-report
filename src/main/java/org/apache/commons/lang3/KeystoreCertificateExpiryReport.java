@@ -339,7 +339,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			if (!valid) {
+			if (!valid || dis.available() == 0) {
 				//
 				info(LOG, "Please pass a valid keystore file");
 				//

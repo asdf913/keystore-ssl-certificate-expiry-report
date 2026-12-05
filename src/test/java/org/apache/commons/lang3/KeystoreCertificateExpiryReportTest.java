@@ -226,7 +226,9 @@ class KeystoreCertificateExpiryReportTest {
 						//
 				} // if
 					//
-				KeystoreCertificateExpiryReport.main(new String[] { "file=" + file.getAbsolutePath() });
+				final String absolutePath = file.getAbsolutePath();
+				//
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
 				//
 				final Field[] fs = clz != null ? clz.getDeclaredFields() : null;
 				//
@@ -263,9 +265,25 @@ class KeystoreCertificateExpiryReportTest {
 						//
 					} // try
 						//
-					KeystoreCertificateExpiryReport.main(new String[] { "file=" + file.getAbsolutePath() });
+					KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
+					//
+					try (final OutputStream os = new FileOutputStream(file);
+							final DataOutputStream dos = new DataOutputStream(os)) {
+						//
+						if (magic != null) {
+							//
+							dos.writeInt(magic.intValue());
+							//
+						} // if
+							//
+						dos.writeInt(Arrays.stream(ints).max().orElse(0));
+						//
+					} // try
+						//
+					KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
 					//
 				} // for
+					//
 			} // if
 				//
 		} finally {
