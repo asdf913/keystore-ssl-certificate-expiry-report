@@ -49,7 +49,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
-			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_OR = null;
+			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_OR, METHOD_GET_ABSOLUTE_PATH = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -75,6 +75,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_EXISTS = clz.getDeclaredMethod("exists", File.class)).setAccessible(true);
 		//
 		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, FailableBooleanSupplier.class)).setAccessible(true);
+		//
+		(METHOD_GET_ABSOLUTE_PATH = clz.getDeclaredMethod("getAbsolutePath", File.class)).setAccessible(true);
 		//
 	}
 
@@ -211,6 +213,10 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			if ((file = File.createTempFile(nextAlphabetic(RandomStringUtils.secureStrong(), 3), null)) != null) {
 				//
+				final String absolutePath = getAbsolutePath(file);
+				//
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
+				//
 				final Class<?> clz = Class.forName("sun.security.provider.JavaKeyStore");
 				//
 				Field field = getDeclaredField(clz, "MAGIC");
@@ -233,8 +239,21 @@ class KeystoreCertificateExpiryReportTest {
 						//
 				} // if
 					//
-				final String absolutePath = file.getAbsolutePath();
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
 				//
+				try (final OutputStream os = new FileOutputStream(file);
+						final DataOutputStream dos = new DataOutputStream(os)) {
+					//
+					if (magic != null) {
+						//
+						dos.writeInt(magic.intValue());
+						//
+					} // if
+						//
+					dos.writeByte(1);
+					//
+				} // try
+					//
 				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
 				//
 				final Field[] fs = clz != null ? clz.getDeclaredFields() : null;
@@ -259,6 +278,8 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				if (ints != null && ints.length > 0) {
 					//
+					final int max = Arrays.stream(ints).max().orElse(0);
+					//
 					try (final OutputStream os = new FileOutputStream(file);
 							final DataOutputStream dos = new DataOutputStream(os)) {
 						//
@@ -268,7 +289,7 @@ class KeystoreCertificateExpiryReportTest {
 							//
 						} // if
 							//
-						dos.writeInt(Arrays.stream(ints).max().orElse(0) + 1);
+						dos.writeInt(max + 1);
 						//
 					} // try
 						//
@@ -283,7 +304,41 @@ class KeystoreCertificateExpiryReportTest {
 							//
 						} // if
 							//
-						dos.writeInt(Arrays.stream(ints).max().orElse(0));
+						dos.writeInt(max);
+						//
+					} // try
+						//
+					KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
+					//
+					try (final OutputStream os = new FileOutputStream(file);
+							final DataOutputStream dos = new DataOutputStream(os)) {
+						//
+						if (magic != null) {
+							//
+							dos.writeInt(magic.intValue());
+							//
+						} // if
+							//
+						dos.writeInt(max);
+						//
+						dos.writeByte(1);
+						//
+					} // try
+						//
+					KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
+					//
+					try (final OutputStream os = new FileOutputStream(file);
+							final DataOutputStream dos = new DataOutputStream(os)) {
+						//
+						if (magic != null) {
+							//
+							dos.writeInt(magic.intValue());
+							//
+						} // if
+							//
+						dos.writeInt(max);
+						//
+						dos.writeInt(0);
 						//
 					} // try
 						//
@@ -299,6 +354,20 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		} // try
 			//
+	}
+
+	private static String getAbsolutePath(final File instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_ABSOLUTE_PATH, null, instance);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof String) {
+				return (String) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static Field getDeclaredField(final Class<?> instance, final String name) throws NoSuchFieldException {

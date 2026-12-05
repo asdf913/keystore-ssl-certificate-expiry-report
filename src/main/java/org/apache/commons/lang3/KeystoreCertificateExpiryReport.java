@@ -291,8 +291,8 @@ public class KeystoreCertificateExpiryReport {
 				//
 				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
 					//
-					if (((integer = IterableUtils.get(collection, 0)) == null || dis.readInt() != integer.intValue())
-							&& !(valid = false)) {
+					if (((integer = IterableUtils.get(collection, 0)) == null || dis.available() < 4
+							|| dis.readInt() != integer.intValue()) && !(valid = false)) {
 						//
 						break;
 						//
@@ -300,7 +300,7 @@ public class KeystoreCertificateExpiryReport {
 						//
 				} else if (IterableUtils.size(collection) > 1) {
 					//
-					if (dis.available() == 0 && !(valid = false)) {
+					if (dis.available() < 4 && !(valid = false)) {
 						//
 						break;
 						//
@@ -325,7 +325,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			if (or(!valid, () -> dis.available() == 0)) {
+			if (or(!valid, () -> dis.available() < 4)) {
 				//
 				info(LOG, "Please pass a valid keystore file");
 				//
