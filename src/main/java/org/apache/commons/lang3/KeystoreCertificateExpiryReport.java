@@ -226,7 +226,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			return;
 			//
-		} else if (!file.canRead()) {
+		} else if (!canRead(file)) {
 			//
 			info(LOG, "Please pass a readable file");
 			//
@@ -398,6 +398,10 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean canRead(final File instance) {
+		return instance != null && instance.getPath() != null && instance.canRead();
 	}
 
 	private static boolean isFile(final File instance) {
