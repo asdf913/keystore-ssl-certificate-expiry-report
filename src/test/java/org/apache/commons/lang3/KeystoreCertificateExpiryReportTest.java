@@ -41,6 +41,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.reflect.Reflection;
 
@@ -49,7 +51,8 @@ import io.github.toolfactory.narcissus.Narcissus;
 class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
-			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_OR, METHOD_GET_ABSOLUTE_PATH = null;
+			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_OR, METHOD_GET_ABSOLUTE_PATH,
+			METHOD_IS_VALID_KEY_STORE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -77,6 +80,9 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, FailableBooleanSupplier.class)).setAccessible(true);
 		//
 		(METHOD_GET_ABSOLUTE_PATH = clz.getDeclaredMethod("getAbsolutePath", File.class)).setAccessible(true);
+		//
+		(METHOD_IS_VALID_KEY_STORE = clz.getDeclaredMethod("isValidKeyStore", File.class, Multimap.class))
+				.setAccessible(true);
 		//
 	}
 
@@ -721,6 +727,28 @@ class KeystoreCertificateExpiryReportTest {
 		Assert.assertEquals(
 				invoke(METHOD_OR, null, Boolean.FALSE, Reflection.newProxy(FailableBooleanSupplier.class, ih)),
 				Boolean.FALSE);
+		//
+	}
+
+	@Test
+	private void testIsValidKeyStore() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_IS_VALID_KEY_STORE, null, new File("a"), null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_IS_VALID_KEY_STORE, null, new File("."), null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_IS_VALID_KEY_STORE, null, null,
+				ImmutableMultimap.of(Integer.valueOf(1), Integer.valueOf(1))), Boolean.FALSE);
+		//
+		final Multimap<Integer, Integer> multimap = LinkedHashMultimap.create();
+		//
+		if (multimap != null) {
+			//
+			multimap.putAll(Integer.valueOf(1), Arrays.asList(Integer.valueOf(1), Integer.valueOf(2)));
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_IS_VALID_KEY_STORE, null, null, multimap), Boolean.FALSE);
 		//
 	}
 

@@ -273,67 +273,13 @@ public class KeystoreCertificateExpiryReport {
 			//
 		} // try
 			//
-		try (final InputStream is = new FileInputStream(file); final DataInputStream dis = new DataInputStream(is)) {
+		if (!isValidKeyStore(file, multimap)) {
 			//
-			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
+			info(LOG, "Please pass a valid keystore file");
 			//
-			Collection<Integer> collection = null;
+			return;
 			//
-			Integer integer = null;
-			//
-			int readInt = 0;
-			//
-			Set<Boolean> booleans = null;
-			//
-			boolean valid = true;
-			//
-			for (int i = 0; i < IterableUtils.size(keys); i++) {
-				//
-				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
-					//
-					if (((integer = IterableUtils.get(collection, 0)) == null || dis.available() < 4
-							|| dis.readInt() != integer.intValue()) && !(valid = false)) {
-						//
-						break;
-						//
-					} // if
-						//
-				} else if (IterableUtils.size(collection) > 1) {
-					//
-					if (dis.available() < 4 && !(valid = false)) {
-						//
-						break;
-						//
-					} // if
-						//
-					readInt = dis.readInt();
-					//
-					for (int j = 0; j < IterableUtils.size(collection); j++) {
-						//
-						add(booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new),
-								(integer = IterableUtils.get(collection, j)) != null && integer.intValue() == readInt);
-						//
-					} // for
-						//
-					if (!(valid = !CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE)))) {
-						//
-						break;
-						//
-					} // if
-						//
-				} // if
-					//
-			} // for
-				//
-			if (or(!valid, () -> dis.available() < 4)) {
-				//
-				info(LOG, "Please pass a valid keystore file");
-				//
-				return;
-				//
-			} // if
-				//
-		} // try
+		} // if
 			//
 		try (final InputStream is = new FileInputStream(file)) {
 			//
@@ -409,6 +355,69 @@ public class KeystoreCertificateExpiryReport {
 			//
 		return instance;
 		//
+	}
+
+	private static boolean isValidKeyStore(final File file, final Multimap<Integer, Integer> multimap)
+			throws IOException {
+		//
+		try (final InputStream is = testAndApply(f -> f != null && f.getPath() != null && exists(f) && isFile(f), file,
+				FileInputStream::new, null);
+				final DataInputStream dis = testAndApply(Objects::nonNull, is, DataInputStream::new, null)) {
+			//
+			final List<Integer> keys = collect(sorted(stream(keySet(multimap))), Collectors.toList());
+			//
+			Collection<Integer> collection = null;
+			//
+			Integer integer = null;
+			//
+			int readInt = 0;
+			//
+			Set<Boolean> booleans = null;
+			//
+			boolean valid = true;
+			//
+			for (int i = 0; i < IterableUtils.size(keys); i++) {
+				//
+				if (IterableUtils.size(collection = get(multimap, IterableUtils.get(keys, i))) == 1) {
+					//
+					if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || dis.available() < 4
+							|| dis.readInt() != integer.intValue()) && !(valid = false)) {
+						//
+						break;
+						//
+					} // if
+						//
+				} else if (IterableUtils.size(collection) > 1) {
+					//
+					if (dis == null || (dis.available() < 4 && !(valid = false))) {
+						//
+						break;
+						//
+					} // if
+						//
+					readInt = dis.readInt();
+					//
+					for (int j = 0; j < IterableUtils.size(collection); j++) {
+						//
+						add(booleans = ObjectUtils.getIfNull(booleans, LinkedHashSet::new),
+								(integer = IterableUtils.get(collection, j)) != null && integer.intValue() == readInt);
+						//
+					} // for
+						//
+					if (!(valid = !CollectionUtils.isEqualCollection(booleans, Collections.singleton(Boolean.FALSE)))) {
+						//
+						break;
+						//
+					} // if
+						//
+				} // if
+					//
+			} // for
+				//
+			return valid && dis != null && dis.available() >= 4;
+			//
+		} // try
+			//
 	}
 
 	private static <K, V> Collection<Entry<K, V>> entries(final Multimap<K, V> instance) {
