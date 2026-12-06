@@ -16,6 +16,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.security.cert.X509Certificate;
 import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -214,8 +215,6 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=." });
 		//
-		KeystoreCertificateExpiryReport.main(new String[] { "file=.", "date=2001-02-03" });
-		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=pom.xml" });
 		//
 		File file = null;
@@ -226,7 +225,10 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				final String absolutePath = getAbsolutePath(file);
 				//
-				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath });
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath, "date=2001-02-03" });
+				//
+				Assert.assertThrows(ParseException.class, () -> KeystoreCertificateExpiryReport
+						.main(new String[] { "file=" + absolutePath, "date=2001-02-32" }));
 				//
 				final Class<?> clz = Class.forName("sun.security.provider.JavaKeyStore");
 				//

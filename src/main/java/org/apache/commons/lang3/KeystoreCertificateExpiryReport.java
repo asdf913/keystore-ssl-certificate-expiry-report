@@ -267,7 +267,11 @@ public class KeystoreCertificateExpiryReport {
 		//
 		if (containsKey(map, "date")) {
 			//
-			date = new SimpleDateFormat("yyyy-MM-dd").parse(MapUtils.getObject(map, "date"));
+			final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			//
+			sdf.setLenient(false);
+			//
+			date = sdf.parse(MapUtils.getObject(map, "date"));
 			//
 		} else {
 			//
