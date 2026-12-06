@@ -237,16 +237,14 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
-		if (MapUtils.isEmpty(map)) {
+		File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
+		//
+		if (file == null) {
 			//
-			info(LOG, "Please pass a file");
-			//
-			return;
+			file = new File(System.getProperty("java.home"), String.join(File.separator, "lib", "security", "cacerts"));
 			//
 		} // if
 			//
-		final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
-		//
 		if (Boolean.logicalOr(!exists(file), !isFile(file))) {
 			//
 			info(LOG, "Please pass a valid file");
