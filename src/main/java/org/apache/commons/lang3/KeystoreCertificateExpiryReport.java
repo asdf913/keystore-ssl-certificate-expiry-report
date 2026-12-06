@@ -47,7 +47,6 @@ import java.util.stream.Stream;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.function.FailableBooleanSupplier;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
@@ -422,11 +421,6 @@ public class KeystoreCertificateExpiryReport {
 		return true;
 		//
 
-	}
-
-	private static <E extends Throwable> boolean and(final boolean condition,
-			final FailableBooleanSupplier<E> failableBooleanSupplier) throws E {
-		return condition && failableBooleanSupplier != null && failableBooleanSupplier.getAsBoolean();
 	}
 
 	private static int available(final InputStream instance) throws IOException {
