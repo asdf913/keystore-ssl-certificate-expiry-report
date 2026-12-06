@@ -21,6 +21,7 @@ import java.security.cert.X509Certificate;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
@@ -37,8 +38,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -48,6 +52,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -133,20 +138,40 @@ public class KeystoreCertificateExpiryReport {
 				//
 			if (lastOpcode == Opcodes.ILOAD) {
 				//
-				if (opcode == Opcodes.ICONST_1) {
+				final Stream<Field> stream = filter(
+						testAndApply(Objects::nonNull, Opcodes.class.getDeclaredFields(), Arrays::stream, null),
+						f -> Boolean.logicalAnd(startsWith(getName(f), "ICONST_"),
+								Objects.equals(getType(f), Integer.TYPE)));
+				//
+				final Map<Integer, String> map = collect(
+						map(stream, f -> Pair.of(Narcissus.getStaticIntField(f), getName(f))), Collectors.toMap(
+								KeystoreCertificateExpiryReport::getKey, KeystoreCertificateExpiryReport::getValue));
+				//
+				final Matcher matcher = matcher(Pattern.compile("\\d+"),
+						MapUtils.getObject(map, Integer.valueOf(opcode)));
+				//
+				if (matcher != null && matcher.find()) {
 					//
 					put(multimap = ObjectUtils.getIfNull(multimap, LinkedHashMultimap::create),
-							Integer.valueOf(varIndex), Integer.valueOf(1));
-					//
-				} else if (opcode == Opcodes.ICONST_2) {
-					//
-					put(multimap = ObjectUtils.getIfNull(multimap, LinkedHashMultimap::create),
-							Integer.valueOf(varIndex), Integer.valueOf(2));
+							Integer.valueOf(varIndex),
+							testAndApply(NumberUtils::isDigits, matcher.group(), Integer::valueOf, null));
 					//
 				} // if
 					//
 			} // if
 				//
+		}
+
+		private static Matcher matcher(final Pattern instance, final String input) {
+			return instance != null && input != null ? instance.matcher(input) : null;
+		}
+
+		private static <T, R> Stream<R> map(final Stream<T> instance, final Function<? super T, ? extends R> mapper) {
+			return instance != null ? instance.map(mapper) : null;
+		}
+
+		private static boolean startsWith(final String instance, final String prefix) {
+			return instance != null && instance.startsWith(prefix);
 		}
 
 		@Override
@@ -521,10 +546,14 @@ public class KeystoreCertificateExpiryReport {
 				x -> IterableUtils.get(x, 0), null);
 		//
 		return field == null
-				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+				|| (Objects.equals(getType(field), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
 						? instance.aliases()
 						: null;
 		//
+	}
+
+	private static Class<?> getType(final Field instance) {
+		return instance != null ? instance.getType() : null;
 	}
 
 	private static void load(final KeyStore instance, final InputStream is, final char[] password)
@@ -571,7 +600,7 @@ public class KeystoreCertificateExpiryReport {
 				x -> IterableUtils.get(x, 0), null);
 		//
 		return field == null
-				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+				|| (Objects.equals(getType(field), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
 						? instance.getCertificate(alias)
 						: null;
 		//

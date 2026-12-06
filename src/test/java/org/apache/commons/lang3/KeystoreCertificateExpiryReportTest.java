@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -51,7 +52,7 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
-			METHOD_IS_VALID_KEY_STORE = null;
+			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -80,6 +81,11 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_IS_VALID_KEY_STORE = clz.getDeclaredMethod("isValidKeyStore", File.class, Multimap.class))
 				.setAccessible(true);
+		//
+		(METHOD_FILTER = clz.getDeclaredMethod("filter", Stream.class, Predicate.class)).setAccessible(true);
+		//
+		(METHOD_TEST_AND_APPLY = clz.getDeclaredMethod("testAndApply", Predicate.class, Object.class,
+				FailableFunction.class, FailableFunction.class)).setAccessible(true);
 		//
 	}
 
@@ -702,13 +708,22 @@ class KeystoreCertificateExpiryReportTest {
 	}
 
 	@Test
-	private void testCollect() throws IllegalAccessException, InvocationTargetException {
+	private void testCollect() throws Throwable {
 		//
-		Assert.assertNull(invoke(METHOD_COLLECT, null, Stream.empty(), null));
+		Assert.assertNull(collect(Stream.empty(), null));
 		//
 		Assert.assertNull(invoke(METHOD_COLLECT, null,
 				Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
 		//
+	}
+
+	private static <T, R, A> R collect(final Stream<T> instance, final Collector<? super T, A, R> collector)
+			throws Throwable {
+		try {
+			return (R) invoke(METHOD_COLLECT, null, instance, collector);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	@Test
@@ -738,6 +753,126 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		Assert.assertEquals(invoke(METHOD_IS_VALID_KEY_STORE, null, null, multimap), Boolean.FALSE);
 		//
+	}
+
+	@Test
+	private void testMethodVisitorImpl() throws Throwable {
+		//
+		final Stream<Class<?>> stream = filter(
+				testAndApply(Objects::nonNull, KeystoreCertificateExpiryReport.class.getDeclaredClasses(),
+						Arrays::stream, null),
+				x -> Objects.equals(x != null ? x.getSimpleName() : null, "MethodVisitorImpl"));
+		//
+		final Class<?> clz = testAndApply(x -> IterableUtils.size(x) == 1, collect(stream, Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		final Method[] ms = clz != null ? clz.getDeclaredMethods() : null;
+		//
+		Method m = null;
+		//
+		Object instance = null, result = null;
+		//
+		Collection<Object> collection = null;
+		//
+		Object[] os = null;
+		//
+		Class<?>[] parameterTypes = null;
+		//
+		Class<?> parameterType = null;
+		//
+		String toString = null;
+		//
+		for (int i = 0; ms != null && i < ms.length; i++) {
+			//
+			if ((m = ArrayUtils.get(ms, i)) == null || m.isSynthetic()
+					|| (parameterTypes = getParameterTypes(m)) == null) {
+				//
+				continue;
+				//
+			} // if
+				//
+			clear(collection = ObjectUtils.getIfNull(collection, ArrayList::new));
+			//
+			for (int j = 0; j < parameterTypes.length; j++) {
+				//
+				if (Objects.equals(parameterType = ArrayUtils.get(parameterTypes, j), Integer.TYPE)) {
+					//
+					add(collection, Integer.valueOf(0));
+					//
+				} else if (Objects.equals(parameterType, Character.TYPE)) {
+					//
+					add(collection, Character.valueOf(' '));
+					//
+				} else if (Objects.equals(parameterType, Boolean.TYPE)) {
+					//
+					add(collection, Boolean.TRUE);
+					//
+				} else {
+					//
+					add(collection, null);
+					//
+				} // if
+					//
+			} // for
+				//
+			os = toArray(collection);
+			//
+			if (Modifier.isStatic(m.getModifiers())) {
+				//
+				result = Narcissus.invokeStaticMethod(m, os);
+				//
+			} else {
+				//
+				if (instance == null && clz != null) {
+					//
+					instance = Narcissus.allocateInstance(clz);
+					//
+				} // if
+					//
+				result = Narcissus.invokeMethod(instance, m, os);
+				//
+			} // if
+				//
+			toString = Objects.toString(m);
+			//
+			if (Objects.equals(getReturnType(m), Boolean.TYPE)) {
+				//
+				Assert.assertNotNull(result, toString);
+				//
+			} else {
+				//
+				Assert.assertNull(result, toString);
+				//
+			} // if
+				//
+		} // for
+			//
+			//
+	}
+
+	private static <T> Stream<T> filter(final Stream<T> instance, final Predicate<? super T> predicate)
+			throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_FILTER, null, instance, predicate);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof Stream) {
+				return (Stream<T>) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	private static <T, R, E extends Throwable> R testAndApply(final Predicate<T> predicate, final T value,
+			final FailableFunction<T, R, E> functionTrue, final FailableFunction<T, R, E> functionFalse)
+			throws Throwable {
+		try {
+			return (R) invoke(METHOD_TEST_AND_APPLY, null, predicate, value, functionTrue, functionFalse);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 }
