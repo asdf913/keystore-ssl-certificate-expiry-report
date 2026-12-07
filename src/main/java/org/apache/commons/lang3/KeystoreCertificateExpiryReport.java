@@ -233,8 +233,7 @@ public class KeystoreCertificateExpiryReport {
 
 	}
 
-	public static void main(final String[] args) throws KeyStoreException, IOException, NoSuchAlgorithmException,
-			CertificateException, ParseException, ClassNotFoundException {
+	public static void main(final String[] args) throws Throwable {
 		//
 		final Map<String, String> map = toMap(args);
 		//
