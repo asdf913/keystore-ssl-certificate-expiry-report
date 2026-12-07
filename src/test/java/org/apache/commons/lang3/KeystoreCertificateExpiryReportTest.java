@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -54,7 +55,8 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
-			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND = null;
+			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
+			METHOD_MATCHER = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -92,6 +94,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_CONTAINS = clz.getDeclaredMethod("contains", Collection.class, Object.class)).setAccessible(true);
 		//
 		(METHOD_APPEND = clz.getDeclaredMethod("append", StringBuilder.class, String.class)).setAccessible(true);
+		//
+		(METHOD_MATCHER = clz.getDeclaredMethod("matcher", Pattern.class, String.class)).setAccessible(true);
 		//
 	}
 
@@ -916,6 +920,14 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Assert.assertNotNull(
 				invoke(METHOD_APPEND, null, new StringBuilder(), Narcissus.allocateInstance(String.class)));
+		//
+	}
+
+	@Test
+	private void testMatcher() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(
+				invoke(METHOD_MATCHER, null, Pattern.compile("\\d"), Narcissus.allocateInstance(String.class)));
 		//
 	}
 

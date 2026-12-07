@@ -166,10 +166,6 @@ public class KeystoreCertificateExpiryReport {
 				//
 		}
 
-		private static Matcher matcher(final Pattern instance, final String input) {
-			return instance != null && input != null ? instance.matcher(input) : null;
-		}
-
 		private static <T, R> Stream<R> map(final Stream<T> instance, final Function<? super T, ? extends R> mapper) {
 			return instance != null ? instance.map(mapper) : null;
 		}
@@ -328,9 +324,8 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			final Pattern pattern = testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null);
-			//
-			final Matcher matcher = pattern != null ? pattern.matcher(string) : null;
+			final Matcher matcher = matcher(
+					testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null), string);
 			//
 			if (matcher == null || !matcher.matches()) {
 				//
@@ -428,6 +423,37 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Matcher matcher(final Pattern instance, final String input) {
+		//
+		if (instance == null || input == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Stream<Field> stream = testAndApply(Objects::nonNull,
+				testAndApply(Objects::nonNull, getClass(instance), Narcissus::getDeclaredFields, null), Arrays::stream,
+				null);
+		//
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream, f -> Objects.equals(getName(f), "normalizedPattern")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field != null && Narcissus.getField(instance, field) == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		return (field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(input))),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(input, field) != null
+						? instance.matcher(input)
+						: null;
+		//
 	}
 
 	private static boolean contains(final Collection<?> instance, final Object item) {
