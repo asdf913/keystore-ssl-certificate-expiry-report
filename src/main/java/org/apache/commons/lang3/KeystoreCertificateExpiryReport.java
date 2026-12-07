@@ -324,10 +324,8 @@ public class KeystoreCertificateExpiryReport {
 					//
 			} // for
 				//
-			final Matcher matcher = matcher(
-					testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null), string);
-			//
-			if (matcher == null || !matcher.matches()) {
+			if (!matches(
+					matcher(testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null), string))) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
@@ -423,6 +421,29 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean matches(final Matcher instance) {
+		//
+		if (instance == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Field groups = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), "groups")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (groups == null || Narcissus.getField(instance, groups) == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		return instance.matches();
+		//
 	}
 
 	private static Matcher matcher(final Pattern instance, final String input) {
