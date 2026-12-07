@@ -213,6 +213,8 @@ class KeystoreCertificateExpiryReportTest {
 	@Test
 	private void testMain() throws Throwable {
 		//
+		KeystoreCertificateExpiryReport.main(new String[] { "date=2001-02-0" });
+		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=." });
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=pom.xml" });

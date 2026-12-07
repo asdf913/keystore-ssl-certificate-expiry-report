@@ -269,7 +269,21 @@ public class KeystoreCertificateExpiryReport {
 			//
 			sdf.setLenient(false);
 			//
-			date = sdf.parse(MapUtils.getObject(map, "date"));
+			final String string = MapUtils.getObject(map, "date");
+			//
+			if (StringUtils.length(Objects.toString(Narcissus.getField(sdf,
+					testAndApply(x -> IterableUtils.size(x) == 1,
+							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
+									f -> Objects.equals(getName(f), "pattern")), Collectors.toList()),
+							x -> IterableUtils.get(x, 0), null)))) != StringUtils.length(string)) {
+				//
+				info(LOG, "Please pass a valid date");
+				//
+				return;
+				//
+			} // if
+				//
+			date = sdf.parse(string);
 			//
 		} else {
 			//
