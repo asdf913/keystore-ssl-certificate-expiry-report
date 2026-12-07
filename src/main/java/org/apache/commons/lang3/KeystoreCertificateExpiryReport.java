@@ -202,7 +202,8 @@ public class KeystoreCertificateExpiryReport {
 		}
 
 		@Override
-		public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+		public void visitMethodInsn(final int opcode, final String owner, final String name, final String descriptor,
+				final boolean isInterface) {
 			//
 			if (!dataInputStreamReadIntFound && Objects.equals(owner, "java/io/DataInputStream")
 					&& Objects.equals(name, "readInt")) {
