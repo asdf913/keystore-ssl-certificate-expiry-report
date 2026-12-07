@@ -112,11 +112,8 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			final String name = getName(method);
 			//
-			if (proxy instanceof Iterable && Objects.equals(name, "iterator")) {
-				//
-				return null;
-				//
-			} else if (proxy instanceof CharSequence && Objects.equals(name, "chars")) {
+			if (Boolean.logicalOr(Boolean.logicalAnd(proxy instanceof Iterable, Objects.equals(name, "iterator")),
+					Boolean.logicalAnd(proxy instanceof CharSequence, Objects.equals(name, "chars")))) {
 				//
 				return null;
 				//
