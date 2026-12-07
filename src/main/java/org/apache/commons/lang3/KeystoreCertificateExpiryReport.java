@@ -11,7 +11,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
+import java.nio.CharBuffer;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -19,6 +21,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.DateFormat;
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -38,6 +41,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
@@ -279,6 +283,68 @@ public class KeystoreCertificateExpiryReport {
 				//
 			} // if
 				//
+			final int[] ints = toArray(
+					map(chars(testAndApply(Objects::nonNull,
+							cast(char[].class, Narcissus.getField(sdf, testAndApply(x -> IterableUtils.size(x) == 1,
+									collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
+											f -> Objects.equals(getName(f), "compiledPattern")), Collectors.toList()),
+									x -> IterableUtils.get(x, 0), null))),
+							CharBuffer::wrap, null)), c -> (int) c));
+			//
+			final String patternChars = Objects
+					.toString(testAndApply(f -> f != null && Modifier.isStatic(f.getModifiers()),
+							testAndApply(x -> IterableUtils.size(x) == 1,
+									collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
+											f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
+									x -> IterableUtils.get(x, 0), null),
+							Narcissus::getStaticField, null));
+			//
+			final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
+					f -> f != null && Modifier.isStatic(f.getModifiers()) && Objects.equals(getType(f), Integer.TYPE),
+					testAndApply(x -> IterableUtils.size(x) == 1,
+							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
+									f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
+							x -> IterableUtils.get(x, 0), null),
+					Narcissus::getStaticField, null));
+			//
+			int index, count = 0;
+			//
+			StringBuilder sb = null;
+			//
+			String substring = null;
+			//
+			for (int i = 0; ints != null && i < ints.length; i++) {
+				//
+				index = ints[i] >>> 8;
+				//
+				count = ints[i] & 0xff;
+				//
+				if (TAG_QUOTE_ASCII_CHAR != null && TAG_QUOTE_ASCII_CHAR.intValue() == index) {
+					//
+					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), new String(new char[] { (char) count }));
+					//
+				} else if (contains(Arrays.asList("y", "d"),
+						substring = StringUtils.substring(patternChars, index, index + 1))
+						|| (Objects.equals(substring, "M") && count == 2)) {
+					//
+					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("\\d{%1$s}", count));
+					//
+				} // if
+					//
+			} // for
+				//
+			final Pattern pattern = testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null);
+			//
+			final Matcher matcher = pattern != null ? pattern.matcher(string) : null;
+			//
+			if (matcher == null || !matcher.matches()) {
+				//
+				info(LOG, "Please pass a valid date");
+				//
+				return;
+				//
+			} // if
+				//
 			date = sdf.parse(string);
 			//
 		} else {
@@ -367,6 +433,50 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean contains(final Collection<?> instance, final Object item) {
+		return instance != null && instance.contains(item);
+	}
+
+	private static int[] toArray(final IntStream instance) {
+		return instance != null ? instance.toArray() : null;
+	}
+
+	private static IntStream map(final IntStream instance, final IntUnaryOperator mapper) {
+		return instance != null ? instance.map(mapper) : null;
+	}
+
+	private static IntStream chars(final CharSequence instance) {
+		return instance != null ? instance.chars() : null;
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final String string) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field != null && Narcissus.getField(instance, field) == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		return (field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(string))),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(string, field) != null
+						? instance.append(string)
+						: instance;
+		//
 	}
 
 	private static <T, R, E extends Throwable> R testAndApplyOrGet(final Predicate<T> predicate, final T value,

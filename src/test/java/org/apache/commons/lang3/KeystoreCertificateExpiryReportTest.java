@@ -54,7 +54,7 @@ class KeystoreCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
-			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY = null;
+			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -89,11 +89,15 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_TEST_AND_APPLY = clz.getDeclaredMethod("testAndApply", Predicate.class, Object.class,
 				FailableFunction.class, FailableFunction.class)).setAccessible(true);
 		//
+		(METHOD_CONTAINS = clz.getDeclaredMethod("contains", Collection.class, Object.class)).setAccessible(true);
+		//
+		(METHOD_APPEND = clz.getDeclaredMethod("append", StringBuilder.class, String.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey, hasMoreElements, add;
+		private Boolean test, containsKey, hasMoreElements, add, contains;
 
 		private Integer size;
 
@@ -109,6 +113,10 @@ class KeystoreCertificateExpiryReportTest {
 			final String name = getName(method);
 			//
 			if (proxy instanceof Iterable && Objects.equals(name, "iterator")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof CharSequence && Objects.equals(name, "chars")) {
 				//
 				return null;
 				//
@@ -164,13 +172,19 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					return size;
 					//
+				} else if (Objects.equals(name, "contains")) {
+					//
+					return contains;
+					//
 				} // if
 					//
 			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
 				//
 				return null;
 				//
-			} else if (proxy instanceof Entry && contains(Arrays.asList("getKey", "getValue"), name)) {
+			} else if (proxy instanceof Entry &&
+
+					contains(Arrays.asList("getKey", "getValue"), name)) {
 				//
 				return null;
 				//
@@ -191,6 +205,10 @@ class KeystoreCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof FailableSupplier && Objects.equals(name, "get")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof IntStream && contains(Arrays.asList("toArray", "map"), name)) {
 				//
 				return null;
 				//
@@ -219,6 +237,8 @@ class KeystoreCertificateExpiryReportTest {
 	private void testMain() throws Throwable {
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "date=2001-02-0" });
+		//
+		KeystoreCertificateExpiryReport.main(new String[] { "date=2001-02-0a" });
 		//
 		KeystoreCertificateExpiryReport.main(new String[] { "file=." });
 		//
@@ -587,7 +607,9 @@ class KeystoreCertificateExpiryReportTest {
 							Arrays.equals(parameterTypes,
 									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
 					|| Boolean.logicalAnd(Objects.equals(name, "transformKey"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Multimap.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Multimap.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "append"),
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -666,8 +688,16 @@ class KeystoreCertificateExpiryReportTest {
 		}
 	}
 
-	private static boolean contains(final Collection<?> instance, final Object item) {
-		return instance != null && instance.contains(item);
+	private static boolean contains(final Collection<?> instance, final Object item) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_CONTAINS, null, instance, item);
+			if (obj instanceof Boolean) {
+				return ((Boolean) obj).booleanValue();
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static Object[] toArray(final Collection<?> instance) {
@@ -882,6 +912,14 @@ class KeystoreCertificateExpiryReportTest {
 		} catch (final InvocationTargetException e) {
 			throw e.getTargetException();
 		}
+	}
+
+	@Test
+	private void testAppend() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNotNull(
+				invoke(METHOD_APPEND, null, new StringBuilder(), Narcissus.allocateInstance(String.class)));
+		//
 	}
 
 }
