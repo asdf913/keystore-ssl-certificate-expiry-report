@@ -314,9 +314,10 @@ public class KeystoreCertificateExpiryReport {
 					//
 					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), new String(new char[] { (char) count }));
 					//
-				} else if (contains(Arrays.asList("y", "d"),
-						substring = StringUtils.substring(patternChars, index, index + 1))
-						|| (Objects.equals(substring, "M") && count == 2)) {
+				} else if (Boolean.logicalOr(
+						contains(Arrays.asList("y", "d"),
+								substring = StringUtils.substring(patternChars, index, index + 1)),
+						Objects.equals(substring, "M") && count == 2)) {
 					//
 					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("\\d{%1$s}", count));
 					//
