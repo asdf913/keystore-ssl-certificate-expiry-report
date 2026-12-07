@@ -211,12 +211,6 @@ public class KeystoreCertificateExpiryReport {
 				//
 			} // if
 				//
-			if (!dataInputStreamReadIntFound) {
-				//
-				return;
-				//
-			} // if
-				//
 		}
 
 		@Override
