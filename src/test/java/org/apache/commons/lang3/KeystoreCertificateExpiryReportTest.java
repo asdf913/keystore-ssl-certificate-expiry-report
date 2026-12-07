@@ -36,6 +36,7 @@ import java.util.stream.Stream;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -186,6 +187,10 @@ class KeystoreCertificateExpiryReportTest {
 				} // if
 					//
 			} else if (proxy instanceof Multimap && contains(Arrays.asList("get", "keySet", "entries"), name)) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof FailableSupplier && Objects.equals(name, "get")) {
 				//
 				return null;
 				//

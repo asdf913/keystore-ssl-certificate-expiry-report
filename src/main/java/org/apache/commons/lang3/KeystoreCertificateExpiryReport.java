@@ -52,6 +52,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
@@ -237,14 +238,11 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
-		File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
+		final File file = testAndApplyOrGet(Objects::nonNull,
+				testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null),
+				FailableFunction.identity(), () -> new File(System.getProperty("java.home"),
+						String.join(File.separator, "lib", "security", "cacerts")));
 		//
-		if (file == null) {
-			//
-			file = new File(System.getProperty("java.home"), String.join(File.separator, "lib", "security", "cacerts"));
-			//
-		} // if
-			//
 		if (Boolean.logicalOr(!exists(file), !isFile(file))) {
 			//
 			info(LOG, "Please pass a valid file");
@@ -371,6 +369,15 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <T, R, E extends Throwable> R testAndApplyOrGet(final Predicate<T> predicate, final T value,
+			final FailableFunction<T, R, E> function, final FailableSupplier<R, E> supplier) throws E {
+		return test(predicate, value) ? apply(function, value) : get(supplier);
+	}
+
+	private static <T, E extends Throwable> T get(final FailableSupplier<T, E> instance) throws E {
+		return instance != null ? instance.get() : null;
 	}
 
 	private static <V> Multimap<Integer, V> transformKey(final Multimap<Integer, V> instance) {
