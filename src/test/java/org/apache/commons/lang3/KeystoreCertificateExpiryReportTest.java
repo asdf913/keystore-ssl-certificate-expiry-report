@@ -463,7 +463,7 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Class<?> parameterType = null;
 		//
-		String toString = null;
+		String toString, name = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
@@ -507,8 +507,9 @@ class KeystoreCertificateExpiryReportTest {
 			toString = Objects.toString(m);
 			//
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
-					|| Boolean.logicalAnd(Objects.equals(getName(m), "min"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Comparator.class }))) {
+					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "min"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Comparator.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -653,7 +654,8 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "toString"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getFieldsByNames"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Iterable.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Iterable.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

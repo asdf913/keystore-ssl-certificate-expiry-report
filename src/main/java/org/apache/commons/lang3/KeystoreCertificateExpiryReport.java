@@ -531,12 +531,7 @@ public class KeystoreCertificateExpiryReport {
 						x -> IterableUtils.get(x, 0), null),
 				Narcissus::getField, null)), CharBuffer::wrap, null)), c -> (int) c));
 		//
-		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
-				testAndApply(x -> IterableUtils.size(x) == 1,
-						collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
-								f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
-						x -> IterableUtils.get(x, 0), null),
-				Narcissus::getStaticField, null));
+		final String patternChars = patternChars();
 		//
 		final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
 				f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
@@ -578,6 +573,17 @@ public class KeystoreCertificateExpiryReport {
 		//
 	}
 
+	private static String patternChars() {
+		//
+		return toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
+								f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+	}
+
 	private static Iterable<String> getDataFormatSymbolsBySimpleDateFormat(final Object instance) {
 		//
 		final int[] ints = toArray(map(chars(testAndApply(Objects::nonNull, cast(char[].class, testAndApply(
@@ -589,12 +595,7 @@ public class KeystoreCertificateExpiryReport {
 						x -> IterableUtils.get(x, 0), null),
 				Narcissus::getField, null)), CharBuffer::wrap, null)), c -> (int) c));
 		//
-		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
-				testAndApply(x -> IterableUtils.size(x) == 1,
-						collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
-								f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
-						x -> IterableUtils.get(x, 0), null),
-				Narcissus::getStaticField, null));
+		final String patternChars = patternChars();
 		//
 		final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
 				f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
@@ -628,12 +629,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final Collection<Field> fields = FieldUtils.getAllFieldsList(DateFormatSymbols.class);
 		//
-		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
-				testAndApply(x -> IterableUtils.size(x) == 1,
-						collect(filter(stream(fields), f -> Objects.equals(getName(f), "patternChars")),
-								Collectors.toList()),
-						x -> IterableUtils.get(x, 0), null),
-				Narcissus::getStaticField, null));
+		final String patternChars = patternChars();
 		//
 		List<String> list = null;
 		//
