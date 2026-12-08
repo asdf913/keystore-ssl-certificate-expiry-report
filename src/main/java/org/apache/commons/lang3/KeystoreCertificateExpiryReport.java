@@ -293,7 +293,7 @@ public class KeystoreCertificateExpiryReport {
 					if (IterableUtils.get(fieldNames, i) != null && Objects
 							.equals(StringUtils.substringAfter(IterableUtils.get(fieldNames, i), '_'), getName(f))) {
 						//
-						return isStatic(f) && true;
+						return isStatic(f);
 						//
 					} // if
 						//
