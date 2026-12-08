@@ -257,64 +257,13 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final String string = MapUtils.getObject(map, "date");
 			//
-			if (StringUtils.length(toString(Narcissus.getField(sdf,
-					testAndApply(x -> IterableUtils.size(x) == 1,
-							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
-									f -> Objects.equals(getName(f), "pattern")), Collectors.toList()),
-							x -> IterableUtils.get(x, 0), null)))) != StringUtils.length(string)) {
+			if (!checkDate(sdf, string)) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
 				return;
 				//
 			} // if
-				//
-			final Matcher matcher = matcher(
-					testAndApply(Objects::nonNull, getPatternStringBySimpleDateFormat(sdf), Pattern::compile, null),
-					string);
-			//
-			final Iterable<String> dateFormatSymbols = getDataFormatSymbolsBySimpleDateFormat(sdf);
-			//
-			if (Boolean.logicalOr(!matches(matcher), groupCount(matcher) != IterableUtils.size(dateFormatSymbols))) {
-				//
-				info(LOG, "Please pass a valid date");
-				//
-				return;
-				//
-			} // if
-				//
-			final List<Field> fields = getFieldsByNames(Calendar.class, getFieldNames(dateFormatSymbols));
-			//
-			Calendar calendar = null;
-			//
-			Field field = null;
-			//
-			int integer, intField;
-			//
-			boolean month = false;
-			//
-			for (int i = 0; i < IterableUtils.size(fields); i++) {
-				//
-				if (or((field = IterableUtils.get(fields, i)) == null, !isStatic(field),
-						!Objects.equals(getType(field), Integer.TYPE),
-						(calendar = ObjectUtils.getIfNull(calendar, Calendar::getInstance)) == null)) {
-					//
-					continue;
-					//
-				} // if
-					//
-				if (Boolean.logicalOr((integer = Integer.parseInt(group(matcher, i + 1))) < testAndApplyAsInt(
-						month = Objects.equals(getName(field), "MONTH"),
-						calendar.getActualMinimum(intField = Narcissus.getStaticIntField(field)), x -> x + 1, x -> x),
-						integer > testAndApplyAsInt(month, calendar.getActualMaximum(intField), x -> x + 1, x -> x))) {
-					//
-					info(LOG, "Please pass a valid date");
-					//
-					return;
-					//
-				} // if
-					//
-			} // for
 				//
 			date = sdf.parse(string);
 			//
@@ -394,6 +343,74 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean checkDate(final DateFormat df, final String string) {
+		//
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(String.class)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field != null && string != null && Narcissus.getField(string, field) == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		if (StringUtils.length(toString(testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), df,
+				testAndApply(x -> IterableUtils.size(x) == 1, collect(
+						filter(stream(testAndApply(Objects::nonNull, getClass(df), FieldUtils::getAllFieldsList, null)),
+								f -> Objects.equals(getName(f), "pattern")),
+						Collectors.toList()), x -> IterableUtils.get(x, 0), null),
+				Narcissus::getField, null))) != StringUtils.length(string)) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Matcher matcher = matcher(
+				testAndApply(Objects::nonNull, getPatternStringBySimpleDateFormat(df), Pattern::compile, null), string);
+		//
+		final Iterable<String> dateFormatSymbols = getDataFormatSymbolsBySimpleDateFormat(df);
+		//
+		if (Boolean.logicalOr(!matches(matcher), groupCount(matcher) != IterableUtils.size(dateFormatSymbols))) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final List<Field> fields = getFieldsByNames(Calendar.class, getFieldNames(dateFormatSymbols));
+		//
+		Calendar calendar = null;
+		//
+		int integer, intField;
+		//
+		boolean month = false;
+		//
+		for (int i = 0; i < IterableUtils.size(fields); i++) {
+			//
+			if (or((field = IterableUtils.get(fields, i)) == null, !isStatic(field),
+					!Objects.equals(getType(field), Integer.TYPE),
+					(calendar = ObjectUtils.getIfNull(calendar, Calendar::getInstance)) == null)) {
+				//
+				continue;
+				//
+			} // if
+				//
+			if (Boolean.logicalOr((integer = Integer.parseInt(group(matcher, i + 1))) < testAndApplyAsInt(
+					month = Objects.equals(getName(field), "MONTH"),
+					calendar.getActualMinimum(intField = Narcissus.getStaticIntField(field)), x -> x + 1, x -> x),
+					integer > testAndApplyAsInt(month, calendar.getActualMaximum(intField), x -> x + 1, x -> x))) {
+				//
+				return false;
+				//
+			} // if
+				//
+		} // for
+			//
+		return true;
+		//
 	}
 
 	private static String group(final Matcher instance, final int group) {
