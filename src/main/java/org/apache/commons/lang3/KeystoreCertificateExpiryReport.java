@@ -275,7 +275,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final Iterable<String> dateFormatSymbols = getDataFormatSymbolsBySimpleDateFormat(sdf);
 			//
-			if (!matches(matcher) || groupCount(matcher) != IterableUtils.size(dateFormatSymbols)) {
+			if (Boolean.logicalOr(!matches(matcher), groupCount(matcher) != IterableUtils.size(dateFormatSymbols))) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
