@@ -437,7 +437,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 	}
 
-	private static int groupCount(final Matcher instance) {
+	private static int groupCount(final MatchResult instance) {
 		//
 		if (instance == null) {
 			//
