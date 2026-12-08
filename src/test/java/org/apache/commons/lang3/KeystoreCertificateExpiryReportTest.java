@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
@@ -137,11 +139,13 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Predicate && Objects.equals(name, "test")) {
+			} else if (Boolean.logicalOr(proxy instanceof Predicate, proxy instanceof BiPredicate)
+					&& Objects.equals(name, "test")) {
 				//
 				return test;
 				//
-			} else if (proxy instanceof FailableFunction && Objects.equals(name, "apply")) {
+			} else if (Boolean.logicalOr(proxy instanceof FailableFunction, proxy instanceof BiFunction)
+					&& Objects.equals(name, "apply")) {
 				//
 				return null;
 				//
@@ -631,7 +635,9 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "transformKey"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Multimap.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "append"),
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "toString"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

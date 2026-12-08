@@ -40,6 +40,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
@@ -262,7 +264,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final String string = MapUtils.getObject(map, "date");
 			//
-			if (StringUtils.length(Objects.toString(Narcissus.getField(sdf,
+			if (StringUtils.length(toString(Narcissus.getField(sdf,
 					testAndApply(x -> IterableUtils.size(x) == 1,
 							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
 									f -> Objects.equals(getName(f), "pattern")), Collectors.toList()),
@@ -274,58 +276,9 @@ public class KeystoreCertificateExpiryReport {
 				//
 			} // if
 				//
-			final int[] ints = toArray(
-					map(chars(testAndApply(Objects::nonNull,
-							cast(char[].class, Narcissus.getField(sdf, testAndApply(x -> IterableUtils.size(x) == 1,
-									collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
-											f -> Objects.equals(getName(f), "compiledPattern")), Collectors.toList()),
-									x -> IterableUtils.get(x, 0), null))),
-							CharBuffer::wrap, null)), c -> (int) c));
-			//
-			final String patternChars = Objects.toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
-					testAndApply(x -> IterableUtils.size(x) == 1,
-							collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
-									f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
-							x -> IterableUtils.get(x, 0), null),
-					Narcissus::getStaticField, null));
-			//
-			final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
-					f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
-					testAndApply(x -> IterableUtils.size(x) == 1,
-							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
-									f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
-							x -> IterableUtils.get(x, 0), null),
-					Narcissus::getStaticField, null));
-			//
-			int index, count = 0;
-			//
-			StringBuilder sb = null;
-			//
-			String substring = null;
-			//
-			for (int i = 0; ints != null && i < ints.length; i++) {
-				//
-				index = ints[i] >>> 8;
-				//
-				count = ints[i] & 0xff;
-				//
-				if (intValue(TAG_QUOTE_ASCII_CHAR, index + 1) == index) {
-					//
-					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), new String(new char[] { (char) count }));
-					//
-				} else if (Boolean.logicalOr(
-						contains(Arrays.asList("y", "d"),
-								substring = StringUtils.substring(patternChars, index, index + 1)),
-						Boolean.logicalAnd(Objects.equals(substring, "M"), count == 2))) {
-					//
-					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("\\d{%1$s}", count));
-					//
-				} // if
-					//
-			} // for
-				//
-			if (!matches(
-					matcher(testAndApply(Objects::nonNull, Objects.toString(sb), Pattern::compile, null), string))) {
+			if (!matches(matcher(
+					testAndApply(Objects::nonNull, getPatternStringBySimpleDateFormat(sdf), Pattern::compile, null),
+					string))) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
@@ -417,6 +370,77 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static String getPatternStringBySimpleDateFormat(final Object instance) {
+		//
+		final int[] ints = toArray(map(chars(testAndApply(Objects::nonNull, cast(char[].class, testAndApply(
+				(a, b) -> Boolean.logicalAnd(a != null, b != null), instance,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(
+								testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+								f -> Objects.equals(getName(f), "compiledPattern")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getField, null)), CharBuffer::wrap, null)), c -> (int) c));
+		//
+		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
+								f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+		final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
+				f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(
+								testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+								f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+		int index, count = 0;
+		//
+		StringBuilder sb = null;
+		//
+		String substring = null;
+		//
+		for (int i = 0; ints != null && i < ints.length; i++) {
+			//
+			index = ints[i] >>> 8;
+			//
+			count = ints[i] & 0xff;
+			//
+			if (intValue(TAG_QUOTE_ASCII_CHAR, index + 1) == index) {
+				//
+				append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), new String(new char[] { (char) count }));
+				//
+			} else if (Boolean.logicalOr(
+					contains(Arrays.asList("y", "d"),
+							substring = StringUtils.substring(patternChars, index, index + 1)),
+					Boolean.logicalAnd(Objects.equals(substring, "M"), count == 2))) {
+				//
+				append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("\\d{%1$s}", count));
+				//
+			} // if
+				//
+		} // for
+			//
+		return toString(sb);
+		//
+	}
+
+	private static String toString(final Object instance) {
+		return instance != null ? instance.toString() : null;
+	}
+
+	private static <T, U, R> R testAndApply(final BiPredicate<T, U> predicate, final T t, final U u,
+			final BiFunction<T, U, R> functionTrue, final BiFunction<T, U, R> functionFalse) {
+		return predicate != null && predicate.test(t, u) ? apply(functionTrue, t, u) : apply(functionFalse, t, u);
+	}
+
+	private static <T, U, R> R apply(final BiFunction<T, U, R> instance, final T t, final U u) {
+		return instance != null ? instance.apply(t, u) : null;
 	}
 
 	private static int intValue(final Number instance, final int defaultValue) {
