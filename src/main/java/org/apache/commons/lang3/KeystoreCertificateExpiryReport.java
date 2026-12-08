@@ -330,7 +330,8 @@ public class KeystoreCertificateExpiryReport {
 					//
 				} // if
 					//
-				if ((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum || integer > actualMaximum) {
+				if (Boolean.logicalOr((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum,
+						integer > actualMaximum)) {
 					//
 					info(LOG, "Please pass a valid date");
 					//
