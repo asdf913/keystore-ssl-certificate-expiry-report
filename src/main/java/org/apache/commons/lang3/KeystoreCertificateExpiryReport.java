@@ -238,15 +238,7 @@ public class KeystoreCertificateExpiryReport {
 				FailableFunction.identity(), () -> new File(System.getProperty("java.home"),
 						String.join(File.separator, "lib", "security", "cacerts")));
 		//
-		if (Boolean.logicalOr(!exists(file), !isFile(file))) {
-			//
-			info(LOG, "Please pass a valid file");
-			//
-			return;
-			//
-		} else if (!canRead(file)) {
-			//
-			info(LOG, "Please pass a readable file");
+		if (!checkFile(file)) {
 			//
 			return;
 			//
@@ -370,6 +362,26 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean checkFile(final File file) {
+		//
+		if (Boolean.logicalOr(!exists(file), !isFile(file))) {
+			//
+			info(LOG, "Please pass a valid file");
+			//
+			return false;
+			//
+		} else if (!canRead(file)) {
+			//
+			info(LOG, "Please pass a readable file");
+			//
+			return false;
+			//
+		} // if
+			//
+		return true;
+		//
 	}
 
 	private static String getPatternStringBySimpleDateFormat(final Object instance) {
