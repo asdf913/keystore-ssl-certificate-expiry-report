@@ -648,7 +648,9 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "append"),
 							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "toString"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "getFieldsByNames"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Iterable.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

@@ -284,23 +284,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 			} // if
 				//
-			final List<String> fieldNames = getFieldNames(dateFormatSymbols);
-			//
-			final List<Field> fields = collect(filter(stream(FieldUtils.getAllFieldsList(Calendar.class)), f -> {
-				//
-				for (int i = 0; i < IterableUtils.size(fieldNames); i++) {
-					//
-					if (Objects.equals(StringUtils.substringAfter(IterableUtils.get(fieldNames, i), '_'), getName(f))) {
-						//
-						return isStatic(f);
-						//
-					} // if
-						//
-				} // for
-					//
-				return false;
-				//
-			}), Collectors.toList());
+			final List<Field> fields = getFieldsByNames(Calendar.class, getFieldNames(dateFormatSymbols));
 			//
 			Calendar calendar = null;
 			//
@@ -417,6 +401,25 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static List<Field> getFieldsByNames(final Class<?> clz, final Iterable<String> names) {
+		//
+		return collect(filter(stream(testAndApply(Objects::nonNull, clz, FieldUtils::getAllFieldsList, null)), f -> {
+			//
+			for (int i = 0; i < IterableUtils.size(names); i++) {
+				//
+				if (Objects.equals(StringUtils.substringAfter(IterableUtils.get(names, i), '_'), getName(f))) {
+					//
+					return isStatic(f);
+					//
+				} // if
+					//
+			} // for
+				//
+			return false;
+			//
+		}), Collectors.toList());
 	}
 
 	private static int testAndApplyAsInt(final boolean condition, final int integer,
