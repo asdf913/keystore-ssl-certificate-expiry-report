@@ -311,7 +311,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			for (int i = 0; i < IterableUtils.size(fields); i++) {
 				//
-				if ((field = IterableUtils.get(fields, i)) == null || !isStatic(field)
+				if (Boolean.logicalOr((field = IterableUtils.get(fields, i)) == null, !isStatic(field))
 						|| !Objects.equals(getType(field), Integer.TYPE)) {
 					//
 					continue;
