@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
@@ -110,7 +111,7 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains;
 
-		private Integer size, modifiers;
+		private Integer size, modifiers, applyAsInt;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -225,6 +226,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof Member && Objects.equals(name, "getModifiers")) {
 				//
 				return modifiers;
+				//
+			} else if (proxy instanceof IntUnaryOperator && Objects.equals(name, "applyAsInt")) {
+				//
+				return applyAsInt;
 				//
 			} // if
 				//

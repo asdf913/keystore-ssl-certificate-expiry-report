@@ -306,7 +306,9 @@ public class KeystoreCertificateExpiryReport {
 			//
 			Field field = null;
 			//
-			int actualMinimum, actualMaximum, integer;
+			int integer, intField;
+			//
+			boolean month = false;
 			//
 			for (int i = 0; i < IterableUtils.size(fields); i++) {
 				//
@@ -318,20 +320,10 @@ public class KeystoreCertificateExpiryReport {
 					//
 				} // if
 					//
-				actualMinimum = calendar.getActualMinimum(Narcissus.getStaticIntField(field));
-				//
-				actualMaximum = calendar.getActualMaximum(Narcissus.getStaticIntField(field));
-				//
-				if (Objects.equals(getName(field), "MONTH")) {
-					//
-					actualMinimum += 1;
-					//
-					actualMaximum += 1;
-					//
-				} // if
-					//
-				if (Boolean.logicalOr((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum,
-						integer > actualMaximum)) {
+				if (Boolean.logicalOr((integer = Integer.parseInt(matcher.group(i + 1))) < testAndApplyAsInt(
+						month = Objects.equals(getName(field), "MONTH"),
+						calendar.getActualMinimum(intField = Narcissus.getStaticIntField(field)), x -> x + 1, x -> x),
+						integer > testAndApplyAsInt(month, calendar.getActualMaximum(intField), x -> x + 1, x -> x))) {
 					//
 					info(LOG, "Please pass a valid date");
 					//
@@ -425,6 +417,15 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static int testAndApplyAsInt(final boolean condition, final int integer,
+			final IntUnaryOperator intUnaryOperatorTrue, final IntUnaryOperator intUnaryOperatorFalse) {
+		return condition ? applyAsInt(intUnaryOperatorTrue, integer) : applyAsInt(intUnaryOperatorFalse, integer);
+	}
+
+	private static int applyAsInt(final IntUnaryOperator instance, final int integer) {
+		return instance != null ? instance.applyAsInt(integer) : integer;
 	}
 
 	private static boolean or(final boolean a, final boolean b, final boolean... bs) {
