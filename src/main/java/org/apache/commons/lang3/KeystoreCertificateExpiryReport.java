@@ -282,7 +282,7 @@ public class KeystoreCertificateExpiryReport {
 									x -> IterableUtils.get(x, 0), null))),
 							CharBuffer::wrap, null)), c -> (int) c));
 			//
-			final String patternChars = Objects.toString(testAndApply(f -> isStatic(f),
+			final String patternChars = Objects.toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
 					testAndApply(x -> IterableUtils.size(x) == 1,
 							collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
 									f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
