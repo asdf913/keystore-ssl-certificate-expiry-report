@@ -359,23 +359,17 @@ public class KeystoreCertificateExpiryReport {
 			//
 			String alias = null;
 			//
-			Certificate certificate = null;
-			//
 			X509Certificate x509Certificate = null;
 			//
 			Map<String, X509Certificate> x509CertificateMap = null;
 			//
 			while (hasMoreElements(aliases)) {
 				//
-				if ((certificate = getCertificate(keyStore, alias = nextElement(aliases))) == null) {
-					//
-					continue;
-					//
-				} // if
-					//
-				if (DateUtils.truncatedCompareTo(
-						getNotAfter(x509Certificate = cast(X509Certificate.class, certificate)), date,
-						Calendar.DATE) <= 0) {
+				if (DateUtils
+						.truncatedCompareTo(
+								getNotAfter(x509Certificate = cast(X509Certificate.class,
+										getCertificate(keyStore, alias = nextElement(aliases)))),
+								date, Calendar.DATE) <= 0) {
 					//
 					put(x509CertificateMap = ObjectUtils.getIfNull(x509CertificateMap, LinkedHashMap::new), alias,
 							x509Certificate);
