@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
@@ -505,7 +506,9 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			toString = Objects.toString(m);
 			//
-			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))) {
+			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
+					|| Boolean.logicalAnd(Objects.equals(getName(m), "min"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Comparator.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

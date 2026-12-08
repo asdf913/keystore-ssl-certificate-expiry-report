@@ -862,7 +862,7 @@ public class KeystoreCertificateExpiryReport {
 	}
 
 	private static <T> Optional<T> min(final Stream<T> instance, final Comparator<? super T> comparator) {
-		return instance != null ? instance.min(comparator) : null;
+		return instance != null ? instance.min(comparator) : Optional.empty();
 	}
 
 	private static boolean canRead(final File instance) {
