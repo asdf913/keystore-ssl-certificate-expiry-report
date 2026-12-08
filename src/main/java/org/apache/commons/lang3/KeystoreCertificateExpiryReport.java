@@ -282,16 +282,15 @@ public class KeystoreCertificateExpiryReport {
 									x -> IterableUtils.get(x, 0), null))),
 							CharBuffer::wrap, null)), c -> (int) c));
 			//
-			final String patternChars = Objects
-					.toString(testAndApply(f -> f != null && Modifier.isStatic(f.getModifiers()),
-							testAndApply(x -> IterableUtils.size(x) == 1,
-									collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
-											f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
-									x -> IterableUtils.get(x, 0), null),
-							Narcissus::getStaticField, null));
+			final String patternChars = Objects.toString(testAndApply(f -> isStatic(f),
+					testAndApply(x -> IterableUtils.size(x) == 1,
+							collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
+									f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
+							x -> IterableUtils.get(x, 0), null),
+					Narcissus::getStaticField, null));
 			//
 			final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
-					f -> f != null && Modifier.isStatic(f.getModifiers()) && Objects.equals(getType(f), Integer.TYPE),
+					f -> isStatic(f) && Objects.equals(getType(f), Integer.TYPE),
 					testAndApply(x -> IterableUtils.size(x) == 1,
 							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
 									f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
@@ -422,6 +421,10 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean isStatic(final Member instance) {
+		return instance != null && Modifier.isStatic(instance.getModifiers());
 	}
 
 	private static boolean matches(final Matcher instance) {

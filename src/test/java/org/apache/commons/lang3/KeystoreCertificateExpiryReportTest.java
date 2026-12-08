@@ -56,7 +56,7 @@ class KeystoreCertificateExpiryReportTest {
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
-			METHOD_MATCHER = null;
+			METHOD_MATCHER, METHOD_IS_STATIC = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -97,13 +97,15 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_MATCHER = clz.getDeclaredMethod("matcher", Pattern.class, String.class)).setAccessible(true);
 		//
+		(METHOD_IS_STATIC = clz.getDeclaredMethod("isStatic", Member.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains;
 
-		private Integer size;
+		private Integer size, modifiers;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -213,6 +215,10 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof Member && Objects.equals(name, "getModifiers")) {
+				//
+				return modifiers;
+				//
 			} // if
 				//
 			throw new Throwable(name);
@@ -264,8 +270,7 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				Integer magic = null;
 				//
-				if (field != null && Modifier.isStatic(field.getModifiers())
-						&& Objects.equals(field.getType(), Integer.TYPE)) {
+				if (isStatic(field) && field != null && Objects.equals(field.getType(), Integer.TYPE)) {
 					//
 					try (final OutputStream os = new FileOutputStream(file);
 							final DataOutputStream dos = new DataOutputStream(os)) {
@@ -395,6 +400,18 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		} // try
 			//
+	}
+
+	private static boolean isStatic(final Member instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_IS_STATIC, null, instance);
+			if (obj instanceof Boolean) {
+				return ((Boolean) obj).booleanValue();
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static String getAbsolutePath(final File instance) throws Throwable {
@@ -857,7 +874,7 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			os = toArray(collection);
 			//
-			if (Modifier.isStatic(m.getModifiers())) {
+			if (isStatic(m)) {
 				//
 				result = Narcissus.invokeStaticMethod(m, os);
 				//
