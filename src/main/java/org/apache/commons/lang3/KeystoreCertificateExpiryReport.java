@@ -23,6 +23,7 @@ import java.security.cert.X509Certificate;
 import java.text.DateFormat;
 import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
@@ -268,15 +269,86 @@ public class KeystoreCertificateExpiryReport {
 				//
 			} // if
 				//
-			if (!matches(matcher(
+			final Matcher matcher = matcher(
 					testAndApply(Objects::nonNull, getPatternStringBySimpleDateFormat(sdf), Pattern::compile, null),
-					string))) {
+					string);
+			//
+			final Iterable<String> dateFormatSymbols = getDataFormatSymbolsBySimpleDateFormat(sdf);
+			//
+			if (!matches(matcher)
+					|| (matcher != null && matcher.groupCount() != IterableUtils.size(dateFormatSymbols))) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
 				return;
 				//
 			} // if
+				//
+			final List<String> fieldNames = getFieldNames(dateFormatSymbols);
+			//
+			final List<Field> fields = collect(filter(stream(FieldUtils.getAllFieldsList(Calendar.class)), f -> {
+				//
+				for (int i = 0; i < IterableUtils.size(fieldNames); i++) {
+					//
+					if (IterableUtils.get(fieldNames, i) != null && Objects
+							.equals(StringUtils.substringAfter(IterableUtils.get(fieldNames, i), '_'), getName(f))) {
+						//
+						return isStatic(f) && true;
+						//
+					} // if
+						//
+				} // for
+					//
+				return false;
+				//
+			}), Collectors.toList());
+			//
+			Calendar calendar = null;
+			//
+			Field field = null;
+			//
+			int actualMinimum, actualMaximum, integer;
+			//
+			for (int i = 0; i < IterableUtils.size(fields); i++) {
+				//
+				if ((field = IterableUtils.get(fields, i)) == null || !isStatic(field)
+						|| !Objects.equals(getType(field), Integer.TYPE)) {
+					//
+					continue;
+					//
+				} // if
+					//
+				if (calendar == null) {
+					//
+					calendar = Calendar.getInstance();
+					//
+				} // if
+					//
+				if (calendar != null) {
+					//
+					actualMinimum = calendar.getActualMinimum(Narcissus.getStaticIntField(field));
+					//
+					actualMaximum = calendar.getActualMaximum(Narcissus.getStaticIntField(field));
+					//
+					if (Objects.equals(getName(field), "MONTH")) {
+						//
+						actualMinimum += 1;
+						//
+						actualMaximum += 1;
+						//
+					} // if
+						//
+					if ((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum || integer > actualMaximum) {
+						//
+						info(LOG, "Please pass a valid date");
+						//
+						return;
+						//
+					} // if
+						//
+				} // if
+					//
+			} // for
 				//
 			date = sdf.parse(string);
 			//
@@ -432,13 +504,110 @@ public class KeystoreCertificateExpiryReport {
 							substring = StringUtils.substring(patternChars, index, index + 1)),
 					Boolean.logicalAnd(Objects.equals(substring, "M"), count == 2))) {
 				//
-				append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("\\d{%1$s}", count));
+				append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), String.format("(\\d{%1$s})", count));
 				//
 			} // if
 				//
 		} // for
 			//
 		return toString(sb);
+		//
+	}
+
+	private static Iterable<String> getDataFormatSymbolsBySimpleDateFormat(final Object instance) {
+		//
+		final int[] ints = toArray(map(chars(testAndApply(Objects::nonNull, cast(char[].class, testAndApply(
+				(a, b) -> Boolean.logicalAnd(a != null, b != null), instance,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(
+								testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+								f -> Objects.equals(getName(f), "compiledPattern")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getField, null)), CharBuffer::wrap, null)), c -> (int) c));
+		//
+		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(FieldUtils.getAllFieldsList(DateFormatSymbols.class)),
+								f -> Objects.equals(getName(f), "patternChars")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+		final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
+				f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(
+								testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+								f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+		int index = 0;
+		//
+		List<String> list = null;
+		//
+		for (int i = 0; ints != null && i < ints.length; i++) {
+			//
+			if (intValue(TAG_QUOTE_ASCII_CHAR, index = ints[i] >>> 8) != index) {
+				//
+				add(list = ObjectUtils.getIfNull(list, ArrayList::new),
+						StringUtils.substring(patternChars, index, index + 1));
+				//
+			} // if
+				//
+		} // for
+			//
+		return list;
+		//
+	}
+
+	private static List<String> getFieldNames(final Iterable<String> iterable) {
+		//
+		final Collection<Field> fields = FieldUtils.getAllFieldsList(DateFormatSymbols.class);
+		//
+		final String patternChars = toString(testAndApply(KeystoreCertificateExpiryReport::isStatic,
+				testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(stream(fields), f -> Objects.equals(getName(f), "patternChars")),
+								Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null),
+				Narcissus::getStaticField, null));
+		//
+		List<String> list = null;
+		//
+		for (int i = 0; i < IterableUtils.size(iterable); i++) {
+			//
+			final int indexOf = indexOf(patternChars, IterableUtils.get(iterable, i));
+			//
+			add(list = ObjectUtils.getIfNull(list,
+					ArrayList::new), getName(
+							cast(Field.class,
+									testAndApply(x -> IterableUtils.size(x) == 1, collect(
+											filter(stream(fields),
+													f -> isStatic(f) && Objects.equals(getType(f), Integer.TYPE)
+															&& Narcissus.getStaticIntField(f) == indexOf),
+											Collectors.toList()), x -> IterableUtils.get(x, 0), null))));
+			//
+		} // for
+			//
+		return list;
+		//
+	}
+
+	private static int indexOf(final String a, final String b) {
+		//
+		if (Boolean.logicalOr(a == null, b == null)) {
+			//
+			return -1;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(String.class)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || (Narcissus.getField(a, field) != null && Narcissus.getField(b, field) != null)
+				? a.indexOf(b)
+				: -1;
 		//
 	}
 

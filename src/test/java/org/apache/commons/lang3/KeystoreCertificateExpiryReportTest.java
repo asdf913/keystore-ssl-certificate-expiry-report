@@ -16,7 +16,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.security.cert.X509Certificate;
 import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -58,7 +57,7 @@ class KeystoreCertificateExpiryReportTest {
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
-			METHOD_MATCHER, METHOD_IS_STATIC = null;
+			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -100,6 +99,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_MATCHER = clz.getDeclaredMethod("matcher", Pattern.class, String.class)).setAccessible(true);
 		//
 		(METHOD_IS_STATIC = clz.getDeclaredMethod("isStatic", Member.class)).setAccessible(true);
+		//
+		(METHOD_INDEX_OF = clz.getDeclaredMethod("indexOf", String.class, String.class)).setAccessible(true);
 		//
 	}
 
@@ -265,8 +266,7 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath, "date=2001-02-03" });
 				//
-				Assert.assertThrows(ParseException.class, () -> KeystoreCertificateExpiryReport
-						.main(new String[] { "file=" + absolutePath, "date=2001-02-32" }));
+				KeystoreCertificateExpiryReport.main(new String[] { "file=" + absolutePath, "date=2001-02-32" });
 				//
 				final Class<?> clz = Class.forName("sun.security.provider.JavaKeyStore");
 				//
@@ -955,6 +955,16 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Assert.assertNull(
 				invoke(METHOD_MATCHER, null, Pattern.compile("\\d"), Narcissus.allocateInstance(String.class)));
+		//
+	}
+
+	@Test
+	private void testIndexOf() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_INDEX_OF, null, "", null), Integer.valueOf(-1));
+		//
+		Assert.assertEquals(invoke(METHOD_INDEX_OF, null, "", Narcissus.allocateInstance(String.class)),
+				Integer.valueOf(-1));
 		//
 	}
 
