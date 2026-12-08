@@ -275,8 +275,7 @@ public class KeystoreCertificateExpiryReport {
 			//
 			final Iterable<String> dateFormatSymbols = getDataFormatSymbolsBySimpleDateFormat(sdf);
 			//
-			if (!matches(matcher)
-					|| (matcher != null && matcher.groupCount() != IterableUtils.size(dateFormatSymbols))) {
+			if (!matches(matcher) || groupCount(matcher) != IterableUtils.size(dateFormatSymbols)) {
 				//
 				info(LOG, "Please pass a valid date");
 				//
@@ -304,7 +303,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 				} // if
 					//
-				if (Boolean.logicalOr((integer = Integer.parseInt(matcher.group(i + 1))) < testAndApplyAsInt(
+				if (Boolean.logicalOr((integer = Integer.parseInt(group(matcher, i + 1))) < testAndApplyAsInt(
 						month = Objects.equals(getName(field), "MONTH"),
 						calendar.getActualMinimum(intField = Narcissus.getStaticIntField(field)), x -> x + 1, x -> x),
 						integer > testAndApplyAsInt(month, calendar.getActualMaximum(intField), x -> x + 1, x -> x))) {
@@ -401,6 +400,52 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static String group(final Matcher instance, final int group) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field parentPattern = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), "parentPattern")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (parentPattern == null || Narcissus.getField(instance, parentPattern) == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		return instance.group(group);
+		//
+	}
+
+	private static int groupCount(final Matcher instance) {
+		//
+		if (instance == null) {
+			//
+			return 0;
+			//
+		} // if
+			//
+		final Field parentPattern = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), "parentPattern")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (parentPattern == null || Narcissus.getField(instance, parentPattern) == null) {
+			//
+			return 0;
+			//
+		} // if
+			//
+		return instance.groupCount();
+		//
 	}
 
 	private static List<Field> getFieldsByNames(final Class<?> clz, final Iterable<String> names) {
