@@ -312,34 +312,31 @@ public class KeystoreCertificateExpiryReport {
 			for (int i = 0; i < IterableUtils.size(fields); i++) {
 				//
 				if (or((field = IterableUtils.get(fields, i)) == null, !isStatic(field),
-						!Objects.equals(getType(field), Integer.TYPE))) {
+						!Objects.equals(getType(field), Integer.TYPE),
+						(calendar = ObjectUtils.getIfNull(calendar, Calendar::getInstance)) == null)) {
 					//
 					continue;
 					//
 				} // if
 					//
-				if ((calendar = ObjectUtils.getIfNull(calendar, Calendar::getInstance)) != null) {
+				actualMinimum = calendar.getActualMinimum(Narcissus.getStaticIntField(field));
+				//
+				actualMaximum = calendar.getActualMaximum(Narcissus.getStaticIntField(field));
+				//
+				if (Objects.equals(getName(field), "MONTH")) {
 					//
-					actualMinimum = calendar.getActualMinimum(Narcissus.getStaticIntField(field));
+					actualMinimum += 1;
 					//
-					actualMaximum = calendar.getActualMaximum(Narcissus.getStaticIntField(field));
+					actualMaximum += 1;
 					//
-					if (Objects.equals(getName(field), "MONTH")) {
-						//
-						actualMinimum += 1;
-						//
-						actualMaximum += 1;
-						//
-					} // if
-						//
-					if ((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum || integer > actualMaximum) {
-						//
-						info(LOG, "Please pass a valid date");
-						//
-						return;
-						//
-					} // if
-						//
+				} // if
+					//
+				if ((integer = Integer.parseInt(matcher.group(i + 1))) < actualMinimum || integer > actualMaximum) {
+					//
+					info(LOG, "Please pass a valid date");
+					//
+					return;
+					//
 				} // if
 					//
 			} // for
@@ -430,8 +427,28 @@ public class KeystoreCertificateExpiryReport {
 			//
 	}
 
-	private static boolean or(final boolean a, final boolean b, final boolean c) {
-		return a || b || c;
+	private static boolean or(final boolean a, final boolean b, final boolean... bs) {
+		//
+		boolean result = a || b;
+		//
+		if (result) {
+			//
+			return result;
+			//
+		} // if
+			//
+		for (int i = 0; bs != null && i < bs.length; i++) {
+			//
+			if (result |= bs[i]) {
+				//
+				return result;
+				//
+			} // if
+				//
+		} // for
+			//
+		return result;
+		//
 	}
 
 	private static boolean checkFile(final File file) {

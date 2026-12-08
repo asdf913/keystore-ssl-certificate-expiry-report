@@ -102,7 +102,7 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_INDEX_OF = clz.getDeclaredMethod("indexOf", String.class, String.class)).setAccessible(true);
 		//
-		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, Boolean.TYPE, Boolean.TYPE)).setAccessible(true);
+		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, Boolean.TYPE, boolean[].class)).setAccessible(true);
 		//
 	}
 
@@ -973,9 +973,12 @@ class KeystoreCertificateExpiryReportTest {
 	@Test
 	private void testOr() throws IllegalAccessException, InvocationTargetException {
 		//
-		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.TRUE, Boolean.FALSE), Boolean.TRUE);
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.TRUE, null), Boolean.TRUE);
 		//
-		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.FALSE, Boolean.TRUE), Boolean.TRUE);
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.FALSE, null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.FALSE, new boolean[] { true }),
+				Boolean.TRUE);
 		//
 	}
 
