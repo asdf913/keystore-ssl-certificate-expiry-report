@@ -588,6 +588,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(ByteArrayInputStream.class));
 					//
+				} else if (Objects.equals(parameterType, Number.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(Integer.class));
+					//
 				} else if (Objects.equals(parameterType, Integer.TYPE)) {
 					//
 					add(collection, Integer.valueOf(0));

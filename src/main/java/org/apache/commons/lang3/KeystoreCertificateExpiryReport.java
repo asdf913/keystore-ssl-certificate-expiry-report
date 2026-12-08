@@ -309,7 +309,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				count = ints[i] & 0xff;
 				//
-				if (TAG_QUOTE_ASCII_CHAR != null && TAG_QUOTE_ASCII_CHAR.intValue() == index) {
+				if (intValue(TAG_QUOTE_ASCII_CHAR, index + 1) == index) {
 					//
 					append(sb = ObjectUtils.getIfNull(sb, StringBuilder::new), new String(new char[] { (char) count }));
 					//
@@ -417,6 +417,10 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static int intValue(final Number instance, final int defaultValue) {
+		return instance != null ? instance.intValue() : defaultValue;
 	}
 
 	private static boolean isStatic(final Member instance) {
@@ -534,13 +538,13 @@ public class KeystoreCertificateExpiryReport {
 		//
 		final Optional<Integer> optional = min(stream(keySet(instance)), ObjectUtils::compare);
 		//
-		if (optional != null && optional.isPresent() && optional.get() != null) {
+		if (optional != null && optional.isPresent()) {
 			//
 			return collect(stream(entries(instance)), Multimaps.toMultimap(entry -> {
 				//
 				final Integer key = getKey(entry);
 				//
-				return key != null ? Integer.valueOf(key.intValue() - optional.get().intValue()) : key;
+				return key != null ? Integer.valueOf(intValue(key, 0) - intValue(optional.get(), 0)) : key;
 				//
 			}, KeystoreCertificateExpiryReport::getValue, LinkedHashMultimap::create));
 			//
@@ -579,12 +583,9 @@ public class KeystoreCertificateExpiryReport {
 	private static boolean isValidKeyStore(final Collection<Integer> collection, final DataInputStream dis)
 			throws IOException {
 		//
-		Integer integer = null;
-		//
 		if (IterableUtils.size(collection) == 1) {
 			//
-			if (((integer = IterableUtils.get(collection, 0)) == null || dis == null || available(dis) < 4
-					|| dis.readInt() != integer.intValue())) {
+			if (dis == null || available(dis) < 4 || dis.readInt() != intValue(IterableUtils.get(collection, 0), 0)) {
 				//
 				return false;
 				//
@@ -601,6 +602,8 @@ public class KeystoreCertificateExpiryReport {
 			final int readInt = dis.readInt();
 			//
 			Set<Boolean> booleans = null;
+			//
+			Integer integer = null;
 			//
 			for (int j = 0; j < IterableUtils.size(collection); j++) {
 				//
