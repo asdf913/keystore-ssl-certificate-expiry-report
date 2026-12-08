@@ -1,1 +1,15 @@
 # keystore-ssl-certificate-expiry-report
+
+## Build
+<pre>mvn clean package</pre>
+
+## Run
+### Specify the <b>key store</b> file only
+
+<pre>java -jar keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar file=cacerts</pre>
+<pre>file=cacerts
+date=2026-12-08 23:24:43
+debian:baltimore_cybertrust_root.pem            2025-05-13 07:59:00
+debian:security_communication_root_ca.pem       2023-09-30 12:20:49
+debian:entrust_root_certification_authority.pem 2026-11-28 04:53:42
+</pre>
