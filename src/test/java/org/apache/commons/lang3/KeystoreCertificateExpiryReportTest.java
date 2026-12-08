@@ -57,7 +57,7 @@ class KeystoreCertificateExpiryReportTest {
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
-			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF = null;
+			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -101,6 +101,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_IS_STATIC = clz.getDeclaredMethod("isStatic", Member.class)).setAccessible(true);
 		//
 		(METHOD_INDEX_OF = clz.getDeclaredMethod("indexOf", String.class, String.class)).setAccessible(true);
+		//
+		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, Boolean.TYPE, Boolean.TYPE)).setAccessible(true);
 		//
 	}
 
@@ -965,6 +967,15 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Assert.assertEquals(invoke(METHOD_INDEX_OF, null, "", Narcissus.allocateInstance(String.class)),
 				Integer.valueOf(-1));
+		//
+	}
+
+	@Test
+	private void testOr() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.TRUE, Boolean.FALSE), Boolean.TRUE);
+		//
+		Assert.assertEquals(invoke(METHOD_OR, null, Boolean.FALSE, Boolean.FALSE, Boolean.TRUE), Boolean.TRUE);
 		//
 	}
 

@@ -311,8 +311,8 @@ public class KeystoreCertificateExpiryReport {
 			//
 			for (int i = 0; i < IterableUtils.size(fields); i++) {
 				//
-				if (Boolean.logicalOr((field = IterableUtils.get(fields, i)) == null, !isStatic(field))
-						|| !Objects.equals(getType(field), Integer.TYPE)) {
+				if (or((field = IterableUtils.get(fields, i)) == null, !isStatic(field),
+						!Objects.equals(getType(field), Integer.TYPE))) {
 					//
 					continue;
 					//
@@ -428,6 +428,10 @@ public class KeystoreCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean or(final boolean a, final boolean b, final boolean c) {
+		return a || b || c;
 	}
 
 	private static boolean checkFile(final File file) {
