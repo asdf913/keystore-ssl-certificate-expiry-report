@@ -290,7 +290,7 @@ public class KeystoreCertificateExpiryReport {
 					Narcissus::getStaticField, null));
 			//
 			final Integer TAG_QUOTE_ASCII_CHAR = cast(Integer.class, testAndApply(
-					f -> isStatic(f) && Objects.equals(getType(f), Integer.TYPE),
+					f -> Boolean.logicalAnd(isStatic(f), Objects.equals(getType(f), Integer.TYPE)),
 					testAndApply(x -> IterableUtils.size(x) == 1,
 							collect(filter(stream(FieldUtils.getAllFieldsList(getClass(sdf))),
 									f -> Objects.equals(getName(f), "TAG_QUOTE_ASCII_CHAR")), Collectors.toList()),
