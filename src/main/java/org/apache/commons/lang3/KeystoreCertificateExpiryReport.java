@@ -318,13 +318,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 				} // if
 					//
-				if (calendar == null) {
-					//
-					calendar = Calendar.getInstance();
-					//
-				} // if
-					//
-				if (calendar != null) {
+				if ((calendar = ObjectUtils.getIfNull(calendar, Calendar::getInstance)) != null) {
 					//
 					actualMinimum = calendar.getActualMinimum(Narcissus.getStaticIntField(field));
 					//
