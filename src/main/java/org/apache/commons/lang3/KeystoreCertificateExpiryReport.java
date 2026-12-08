@@ -47,6 +47,7 @@ import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
@@ -413,7 +414,7 @@ public class KeystoreCertificateExpiryReport {
 		//
 	}
 
-	private static String group(final Matcher instance, final int group) {
+	private static String group(final MatchResult instance, final int group) {
 		//
 		if (instance == null) {
 			//
