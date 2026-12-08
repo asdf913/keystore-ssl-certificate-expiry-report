@@ -484,6 +484,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Boolean.TRUE);
 					//
+				} else if (Objects.equals(parameterType, boolean[].class)) {
+					//
+					add(collection, new boolean[] {});
+					//
 				} else {
 					//
 					add(collection, null);
