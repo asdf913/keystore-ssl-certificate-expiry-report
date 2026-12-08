@@ -335,15 +335,11 @@ public class KeystoreCertificateExpiryReport {
 				//
 			date = sdf.parse(string);
 			//
-		} else {
-			//
-			date = new Date();
-			//
 		} // if
 			//
 		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		//
-		info(LOG, "date={}", format(df, date));
+		info(LOG, "date={}", format(df, date = ObjectUtils.getIfNull(date, Date::new)));
 		//
 		final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 		//
