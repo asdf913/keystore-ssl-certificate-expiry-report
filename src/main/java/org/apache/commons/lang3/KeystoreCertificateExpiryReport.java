@@ -915,7 +915,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				if (!Objects.equals(
 						// sun.security.util.DerInputStream.getInteger()
-						testAndApply((a, b) -> a != null && b != null, derInputStream,
+						testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), derInputStream,
 								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
 								Narcissus::invokeMethod, null),
 						// sun.security.pkcs12.PKCS12KeyStore.VERSION_3
