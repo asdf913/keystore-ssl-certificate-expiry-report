@@ -899,7 +899,7 @@ public class KeystoreCertificateExpiryReport {
 						Collectors.toList());
 				//
 				final Object derInputStream = !isTestMode
-						? testAndApply((a, b) -> a != null && b != null, derValue,
+						? testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), derValue,
 								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
 								Narcissus::invokeMethod, null)
 						: null;
