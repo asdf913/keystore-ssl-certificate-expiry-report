@@ -59,7 +59,8 @@ class KeystoreCertificateExpiryReportTest {
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
-			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT = null;
+			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
+			METHOD_GET_PARAMETER_TYPES = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -107,6 +108,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, Boolean.TYPE, boolean[].class)).setAccessible(true);
 		//
 		(METHOD_GET_PARAMETER_COUNT = clz.getDeclaredMethod("getParameterCount", Executable.class)).setAccessible(true);
+		//
+		(METHOD_GET_PARAMETER_TYPES = clz.getDeclaredMethod("getParameterTypes", Executable.class)).setAccessible(true);
 		//
 	}
 
@@ -761,8 +764,18 @@ class KeystoreCertificateExpiryReportTest {
 		}
 	}
 
-	private static Class<?>[] getParameterTypes(final Executable instance) {
-		return instance != null ? instance.getParameterTypes() : null;
+	private static Class<?>[] getParameterTypes(final Executable instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_PARAMETER_TYPES, null, instance);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof Class<?>[]) {
+				return (Class<?>[]) obj;
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static void clear(final Collection<?> instance) {

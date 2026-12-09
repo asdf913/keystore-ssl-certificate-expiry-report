@@ -877,13 +877,12 @@ public class KeystoreCertificateExpiryReport {
 				//
 				// sun.security.util.DerValue(java.io.InputStream)
 				//
-				List<Constructor<?>> cs = collect(filter(
-						testAndApply(Objects::nonNull,
+				List<Constructor<?>> cs = collect(
+						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.util.DerValue"),
 										x -> x != null ? x.getDeclaredConstructors() : null, null),
 								Arrays::stream, null),
-						c -> Arrays.equals(c != null ? c.getParameterTypes() : null,
-								new Class<?>[] { InputStream.class })),
+								c -> Arrays.equals(getParameterTypes(c), new Class<?>[] { InputStream.class })),
 						Collectors.toList());
 				//
 				final Object derValue = !isTestMode ? newInstance(
@@ -936,13 +935,12 @@ public class KeystoreCertificateExpiryReport {
 					//
 					// sun.security.pkcs.ContentInfo(sun.security.util.DerInputStream)
 					//
-				cs = collect(filter(
-						testAndApply(Objects::nonNull,
+				cs = collect(
+						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.pkcs.ContentInfo"),
 										x -> x != null ? x.getDeclaredConstructors() : null, null),
 								Arrays::stream, null),
-						c -> Arrays.equals(c != null ? c.getParameterTypes() : null,
-								new Class<?>[] { getClass(derInputStream) })),
+								c -> Arrays.equals(getParameterTypes(c), new Class<?>[] { getClass(derInputStream) })),
 						Collectors.toList());
 				//
 				final Object contentType = newInstance(
@@ -988,6 +986,25 @@ public class KeystoreCertificateExpiryReport {
 		} // if
 			//
 		return result;
+		//
+	}
+
+	private static Class<?>[] getParameterTypes(final Executable instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Stream<Field> stream = testAndApply(Objects::nonNull, Narcissus.getDeclaredFields(getClass(instance)),
+				Arrays::stream, null);
+		//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream, f -> Objects.equals(getName(f), "parameterTypes")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.getParameterTypes() : null;
 		//
 	}
 
