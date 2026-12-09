@@ -877,7 +877,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				// sun.security.util.DerValue(java.io.InputStream)
 				//
-				List<Constructor<?>> cs = collect(
+				final List<Constructor<?>> cs1 = collect(
 						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.util.DerValue"),
 										x -> getDeclaredConstructors(x), null),
@@ -885,9 +885,10 @@ public class KeystoreCertificateExpiryReport {
 								c -> Arrays.equals(getParameterTypes(c), new Class<?>[] { InputStream.class })),
 						Collectors.toList());
 				//
-				final Object derValue = !isTestMode ? newInstance(
-						testAndApply(x -> IterableUtils.size(x) == 1, cs, x -> IterableUtils.get(x, 0), null), is)
-						: null;
+				final Object derValue = testAndGet(!isTestMode,
+						() -> newInstance(
+								testAndApply(x -> IterableUtils.size(x) == 1, cs1, x -> IterableUtils.get(x, 0), null),
+								is));
 				//
 				List<Method> ms = collect(filter(
 						testAndApply(Objects::nonNull,
@@ -898,11 +899,12 @@ public class KeystoreCertificateExpiryReport {
 								getParameterCount(m) == 0)),
 						Collectors.toList());
 				//
-				final Object derInputStream = !isTestMode
-						? testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), derValue,
-								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
-								Narcissus::invokeMethod, null)
-						: null;
+				final Method toDerInputStream = testAndApply(x -> IterableUtils.size(x) == 1, ms,
+						x -> IterableUtils.get(x, 0), null);
+				//
+				final Object derInputStream = testAndGet(!isTestMode,
+						() -> testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), derValue,
+								toDerInputStream, Narcissus::invokeMethod, null));
 				//
 				ms = collect(
 						filter(testAndApply(Objects::nonNull,
@@ -935,7 +937,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 					// sun.security.pkcs.ContentInfo(sun.security.util.DerInputStream)
 					//
-				cs = collect(
+				List<Constructor<?>> cs = collect(
 						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.pkcs.ContentInfo"),
 										x -> getDeclaredConstructors(x), null),
@@ -977,7 +979,7 @@ public class KeystoreCertificateExpiryReport {
 					//
 				result = true;
 				//
-			} catch (final InstantiationException | IllegalAccessException | InvocationTargetException e) {
+			} catch (final ReflectiveOperationException e) {
 				//
 				return false;
 				//
@@ -987,6 +989,11 @@ public class KeystoreCertificateExpiryReport {
 			//
 		return result;
 		//
+	}
+
+	private static <T, E extends Throwable> T testAndGet(final boolean condition, final FailableSupplier<T, E> supplier)
+			throws E {
+		return condition ? get(supplier) : null;
 	}
 
 	private static Class<?>[] getParameterTypes(final Executable instance) {
