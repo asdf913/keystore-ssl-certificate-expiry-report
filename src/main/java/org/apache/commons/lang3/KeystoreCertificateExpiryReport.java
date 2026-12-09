@@ -959,7 +959,7 @@ public class KeystoreCertificateExpiryReport {
 				//
 				if (!Objects.equals(
 						// sun.security.pkcs.ContentInfo.getContentType
-						testAndApply((a, b) -> a != null && b != null, contentType,
+						testAndApply((a, b) -> Boolean.logicalAnd(a != null, b != null), contentType,
 								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
 								Narcissus::invokeMethod, null),
 						// sun.security.pkcs.ContentInfo.DATA_OID
