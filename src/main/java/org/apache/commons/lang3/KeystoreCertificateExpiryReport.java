@@ -880,7 +880,7 @@ public class KeystoreCertificateExpiryReport {
 				List<Constructor<?>> cs = collect(
 						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.util.DerValue"),
-										x -> x != null ? x.getDeclaredConstructors() : null, null),
+										x -> getDeclaredConstructors(x), null),
 								Arrays::stream, null),
 								c -> Arrays.equals(getParameterTypes(c), new Class<?>[] { InputStream.class })),
 						Collectors.toList());
@@ -938,7 +938,7 @@ public class KeystoreCertificateExpiryReport {
 				cs = collect(
 						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, forName("sun.security.pkcs.ContentInfo"),
-										x -> x != null ? x.getDeclaredConstructors() : null, null),
+										x -> getDeclaredConstructors(x), null),
 								Arrays::stream, null),
 								c -> Arrays.equals(getParameterTypes(c), new Class<?>[] { getClass(derInputStream) })),
 						Collectors.toList());
@@ -1033,6 +1033,10 @@ public class KeystoreCertificateExpiryReport {
 		} catch (final ClassNotFoundException e) {
 			return false;
 		}
+	}
+
+	private static Constructor<?>[] getDeclaredConstructors(final Class<?> instance) {
+		return instance != null ? instance.getDeclaredConstructors() : null;
 	}
 
 	private static Method[] getDeclaredMethods(final Class<?> instance) {
