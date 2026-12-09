@@ -540,6 +540,8 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		String toString, name = null;
 		//
+		Object[] os = null;
+		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
 			if ((m = ArrayUtils.get(ms, i)) == null || m.isSynthetic()
@@ -631,12 +633,27 @@ class KeystoreCertificateExpiryReportTest {
 					//
 			} // for
 				//
-			result = Narcissus.invokeStaticMethod(m, toArray(collection));
+			os = toArray(collection);
+			//
+			if (Boolean.logicalAnd(Objects.equals(name = getName(m), "getDeclaredConstructor"),
+					Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Class[].class }))) {
+				//
+				final Method _m = m;
+				//
+				final Object[] _os = os;
+				//
+				Assert.assertThrows(Throwable.class, () -> Narcissus.invokeStaticMethod(_m, _os));
+				//
+				continue;
+				//
+			} // if
+				//
+			result = Narcissus.invokeStaticMethod(m, os);
 			//
 			toString = Objects.toString(m);
 			//
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
-					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "getClass"),
+					|| Boolean.logicalAnd(Objects.equals(name, "getClass"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
@@ -655,7 +672,9 @@ class KeystoreCertificateExpiryReportTest {
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getFieldsByNames"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Iterable.class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)) {
+					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)
+					|| Boolean.logicalAnd(Objects.equals(name, "getDeclaredMethods"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

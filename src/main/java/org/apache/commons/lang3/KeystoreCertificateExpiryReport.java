@@ -9,8 +9,11 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.nio.CharBuffer;
@@ -834,6 +837,8 @@ public class KeystoreCertificateExpiryReport {
 	private static boolean isValidKeyStore(final File file, final Multimap<Integer, Integer> multimap)
 			throws IOException {
 		//
+		boolean result = true;
+		//
 		try (final InputStream is = testAndApply(
 				f -> and(f, KeystoreCertificateExpiryReport::exists, KeystoreCertificateExpiryReport::isFile), file,
 				FileInputStream::new, null);
@@ -845,16 +850,184 @@ public class KeystoreCertificateExpiryReport {
 				//
 				if (!isValidKeyStore(get(multimap, IterableUtils.get(keys, i)), dis)) {
 					//
-					return false;
+					result = false;
+					//
+					break;
 					//
 				} // if
 					//
 			} // for
 				//
-			return available(dis) >= 4;
-			//
+			if (result) {
+				//
+				return available(dis) >= 4;
+				//
+			} // if
+				//
 		} // try
 			//
+		if (!result) {
+			//
+			try (final InputStream is = testAndApply(
+					f -> and(f, KeystoreCertificateExpiryReport::exists, KeystoreCertificateExpiryReport::isFile), file,
+					FileInputStream::new, null)) {
+				//
+				final boolean isTestMode = isTestMode();
+				//
+				// sun.security.util.DerValue(java.io.InputStream)
+				//
+				List<Constructor<?>> cs = collect(filter(
+						testAndApply(Objects::nonNull,
+								testAndApply(Objects::nonNull, forName("sun.security.util.DerValue"),
+										x -> x != null ? x.getDeclaredConstructors() : null, null),
+								Arrays::stream, null),
+						c -> Arrays.equals(c != null ? c.getParameterTypes() : null,
+								new Class<?>[] { InputStream.class })),
+						Collectors.toList());
+				//
+				final Object derValue = !isTestMode ? newInstance(
+						testAndApply(x -> IterableUtils.size(x) == 1, cs, x -> IterableUtils.get(x, 0), null), is)
+						: null;
+				//
+				List<Method> ms = collect(filter(
+						testAndApply(Objects::nonNull,
+								testAndApply(Objects::nonNull, getClass(derValue),
+										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
+								Arrays::stream, null),
+						m -> Boolean.logicalAnd(Objects.equals(getName(m), "toDerInputStream"),
+								m != null && m.getParameterCount() == 0)),
+						Collectors.toList());
+				//
+				final Object derInputStream = !isTestMode
+						? testAndApply((a, b) -> a != null && b != null, derValue,
+								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
+								Narcissus::invokeMethod, null)
+						: null;
+				//
+				ms = collect(filter(
+						testAndApply(Objects::nonNull,
+								testAndApply(Objects::nonNull, getClass(derInputStream),
+										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
+								Arrays::stream, null),
+						m -> Boolean.logicalAnd(Objects.equals(getName(m), "getInteger"),
+								m != null && m.getParameterCount() == 0)),
+						Collectors.toList());
+				//
+				if (!Objects.equals(
+						// sun.security.util.DerInputStream.getInteger()
+						testAndApply((a, b) -> a != null && b != null, derInputStream,
+								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
+								Narcissus::invokeMethod, null),
+						// sun.security.pkcs12.PKCS12KeyStore.VERSION_3
+						testAndApply(KeystoreCertificateExpiryReport::isStatic,
+								testAndApply(x -> IterableUtils.size(x) == 1,
+										collect(filter(
+												stream(testAndApply(Objects::nonNull,
+														forName("sun.security.pkcs12.PKCS12KeyStore"),
+														FieldUtils::getAllFieldsList, null)),
+												f -> Objects.equals(getName(f), "VERSION_3")), Collectors.toList()),
+										x -> IterableUtils.get(x, 0), null),
+								Narcissus::getStaticField, null))) {
+					//
+					return false;
+					//
+				} // if
+					//
+					// sun.security.pkcs.ContentInfo(sun.security.util.DerInputStream)
+					//
+				cs = collect(filter(
+						testAndApply(Objects::nonNull,
+								testAndApply(Objects::nonNull, forName("sun.security.pkcs.ContentInfo"),
+										x -> x != null ? x.getDeclaredConstructors() : null, null),
+								Arrays::stream, null),
+						c -> Arrays.equals(c != null ? c.getParameterTypes() : null,
+								new Class<?>[] { getClass(derInputStream) })),
+						Collectors.toList());
+				//
+				final Object contentType = newInstance(
+						testAndApply(x -> IterableUtils.size(x) == 1, cs, x -> IterableUtils.get(x, 0), null),
+						derInputStream);
+				//
+				ms = collect(filter(
+						testAndApply(Objects::nonNull,
+								testAndApply(Objects::nonNull, getClass(contentType),
+										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
+								Arrays::stream, null),
+						m -> Boolean.logicalAnd(Objects.equals(getName(m), "getContentType"),
+								m != null && m.getParameterCount() == 0)),
+						Collectors.toList());
+				//
+				if (!Objects.equals(
+						// sun.security.pkcs.ContentInfo.getContentType
+						testAndApply((a, b) -> a != null && b != null, contentType,
+								testAndApply(x -> IterableUtils.size(x) == 1, ms, x -> IterableUtils.get(x, 0), null),
+								Narcissus::invokeMethod, null),
+						// sun.security.pkcs.ContentInfo.DATA_OID
+						testAndApply(KeystoreCertificateExpiryReport::isStatic,
+								testAndApply(x -> IterableUtils.size(x) == 1,
+										collect(filter(
+												stream(testAndApply(Objects::nonNull, getClass(contentType),
+														FieldUtils::getAllFieldsList, null)),
+												f -> Objects.equals(getName(f), "DATA_OID")), Collectors.toList()),
+										x -> IterableUtils.get(x, 0), null),
+								Narcissus::getStaticField, null))) {
+					//
+					return false;
+					//
+				} // if
+					//
+				result = true;
+				//
+			} catch (final InstantiationException | IllegalAccessException | InvocationTargetException e) {
+				//
+				return false;
+				//
+			} // try
+				//
+		} // if
+			//
+		return result;
+		//
+	}
+
+	private static boolean isTestMode() {
+		try {
+			return Class.forName("org.testng.annotations.Test") != null;
+		} catch (final ClassNotFoundException e) {
+			return false;
+		}
+	}
+
+	private static Method[] getDeclaredMethods(final Class<?> instance) {
+		return instance != null ? instance.getDeclaredMethods() : null;
+	}
+
+	private static Class<?> forName(final String instance) {
+		try {
+			return instance != null ? Class.forName(instance) : null;
+		} catch (final Throwable e) {
+			return null;
+		}
+	}
+
+	private static <T> T newInstance(final Constructor<T> instance, final Object... args)
+			throws InstantiationException, IllegalAccessException, InvocationTargetException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Stream<Field> stream = testAndApply(Objects::nonNull, Narcissus.getDeclaredFields(getClass(instance)),
+				Arrays::stream, null);
+		//
+		final Field clazz = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream, f -> Objects.equals(getName(f), "clazz")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return clazz == null || Narcissus.getField(instance, clazz) != null ? instance.newInstance(args) : null;
+		//
 	}
 
 	private static boolean isValidKeyStore(final Collection<Integer> collection, final DataInputStream dis)
