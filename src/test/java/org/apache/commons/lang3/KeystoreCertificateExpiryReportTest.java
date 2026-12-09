@@ -59,7 +59,7 @@ class KeystoreCertificateExpiryReportTest {
 	private static Method METHOD_GET_NAME_MEMBER, METHOD_GET_NAME_CLASS, METHOD_GET_CLASS, METHOD_TO_MAP, METHOD_CAST,
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
-			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR = null;
+			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -105,6 +105,8 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_INDEX_OF = clz.getDeclaredMethod("indexOf", String.class, String.class)).setAccessible(true);
 		//
 		(METHOD_OR = clz.getDeclaredMethod("or", Boolean.TYPE, Boolean.TYPE, boolean[].class)).setAccessible(true);
+		//
+		(METHOD_GET_PARAMETER_COUNT = clz.getDeclaredMethod("getParameterCount", Executable.class)).setAccessible(true);
 		//
 	}
 
@@ -509,7 +511,7 @@ class KeystoreCertificateExpiryReportTest {
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
 					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "min"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Comparator.class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)) {
+					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), getParameterCount(m) == 0)) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -625,6 +627,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Boolean.TRUE);
 					//
+				} else if (Objects.equals(parameterType, Executable.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(Method.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -672,7 +678,7 @@ class KeystoreCertificateExpiryReportTest {
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getFieldsByNames"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Class.class, Iterable.class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), m.getParameterCount() == 0)
+					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), getParameterCount(m) == 0)
 					|| Boolean.logicalAnd(Objects.equals(name, "getDeclaredMethods"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))) {
 				//
@@ -686,6 +692,18 @@ class KeystoreCertificateExpiryReportTest {
 				//
 		} // for
 			//
+	}
+
+	private static int getParameterCount(final Executable instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_GET_PARAMETER_COUNT, null, instance);
+			if (obj instanceof Integer) {
+				return ((Integer) obj).intValue();
+			}
+			throw new Throwable(getName(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static String getName(final Member instance) throws Throwable {

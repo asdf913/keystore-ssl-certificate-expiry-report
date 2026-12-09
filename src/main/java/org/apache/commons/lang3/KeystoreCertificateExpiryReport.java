@@ -10,6 +10,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
@@ -895,7 +896,7 @@ public class KeystoreCertificateExpiryReport {
 										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
 								Arrays::stream, null),
 						m -> Boolean.logicalAnd(Objects.equals(getName(m), "toDerInputStream"),
-								m != null && m.getParameterCount() == 0)),
+								getParameterCount(m) == 0)),
 						Collectors.toList());
 				//
 				final Object derInputStream = !isTestMode
@@ -904,13 +905,13 @@ public class KeystoreCertificateExpiryReport {
 								Narcissus::invokeMethod, null)
 						: null;
 				//
-				ms = collect(filter(
-						testAndApply(Objects::nonNull,
+				ms = collect(
+						filter(testAndApply(Objects::nonNull,
 								testAndApply(Objects::nonNull, getClass(derInputStream),
 										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
 								Arrays::stream, null),
-						m -> Boolean.logicalAnd(Objects.equals(getName(m), "getInteger"),
-								m != null && m.getParameterCount() == 0)),
+								m -> Boolean.logicalAnd(Objects.equals(getName(m), "getInteger"),
+										getParameterCount(m) == 0)),
 						Collectors.toList());
 				//
 				if (!Objects.equals(
@@ -954,7 +955,7 @@ public class KeystoreCertificateExpiryReport {
 										KeystoreCertificateExpiryReport::getDeclaredMethods, null),
 								Arrays::stream, null),
 						m -> Boolean.logicalAnd(Objects.equals(getName(m), "getContentType"),
-								m != null && m.getParameterCount() == 0)),
+								getParameterCount(m) == 0)),
 						Collectors.toList());
 				//
 				if (!Objects.equals(
@@ -987,6 +988,25 @@ public class KeystoreCertificateExpiryReport {
 		} // if
 			//
 		return result;
+		//
+	}
+
+	private static int getParameterCount(final Executable instance) {
+		//
+		if (instance == null) {
+			//
+			return 0;
+			//
+		} // if
+			//
+		final Stream<Field> stream = testAndApply(Objects::nonNull, Narcissus.getDeclaredFields(getClass(instance)),
+				Arrays::stream, null);
+		//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream, f -> Objects.equals(getName(f), "parameterTypes")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.getParameterCount() : 0;
 		//
 	}
 
