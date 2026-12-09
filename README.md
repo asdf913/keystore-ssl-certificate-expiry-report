@@ -22,3 +22,8 @@ debian:entrust_root_certification_authority.pem 2026-11-28 04:53:42</pre>
 date=2026-11-27 00:00:00
 debian:baltimore_cybertrust_root.pem            2025-05-13 07:59:00
 debian:security_communication_root_ca.pem       2023-09-30 12:20:49</pre>
+
+
+## Reference
+<a href="https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#keystore-types">Java Security Standard Algorithm Names</a>
+<img width="1431" height="220" alt="image" src="https://github.com/user-attachments/assets/915ef850-0ee8-49bf-b066-799ab259d1ac" />
