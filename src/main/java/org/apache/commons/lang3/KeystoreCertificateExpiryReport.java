@@ -598,12 +598,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 						//
 				} // while
 					//
-				if (datePicker != null) {
-					//
-					datePicker.setDate(toLocalDate(atZone(toInstant(date), ZoneId.systemDefault())));
-					//
-				} // if
-					//
+				setDate(datePicker, toLocalDate(atZone(toInstant(date), ZoneId.systemDefault())));
+				//
 				if (iterator(entrySet(x509CertificateMap)) != null) {
 					//
 					DateFormat df = null;
@@ -624,6 +620,27 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} // try
 				//
+		} // if
+			//
+	}
+
+	private static void setDate(final DatePicker instance, final LocalDate optionalDate) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+						f -> Objects.equals(getName(f), "dateTextField")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setDate(optionalDate);
+			//
 		} // if
 			//
 	}
