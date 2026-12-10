@@ -1,5 +1,6 @@
 package org.apache.commons.lang3;
 
+import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -337,12 +338,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				jFrame.pack();
 				//
-				if (!isTestMode()) {
-					//
-					jFrame.setVisible(true);
-					//
-				} // if
-					//
+			} // if
+				//
+			if (!isTestMode()) {
+				//
+				setVisible(jFrame, true);
+				//
 			} // if
 				//
 			return;
@@ -458,6 +459,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static void setVisible(final Component instnace, final boolean visible) {
+		if (instnace != null) {
+			instnace.setVisible(visible);
+		}
 	}
 
 	private static <T> T getAsBooleanAndGet(final BooleanSupplier booleanSupplier, final Supplier<T> supplier) {

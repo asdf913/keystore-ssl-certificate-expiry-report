@@ -1,5 +1,6 @@
 package org.apache.commons.lang3;
 
+import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.DataOutputStream;
@@ -689,7 +690,7 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(Method.class));
 					//
-				} else if (Objects.equals(parameterType, JTextComponent.class)) {
+				} else if (contains(Arrays.asList(JTextComponent.class, Component.class), parameterType)) {
 					//
 					add(collection, Narcissus.allocateInstance(JTextField.class));
 					//
