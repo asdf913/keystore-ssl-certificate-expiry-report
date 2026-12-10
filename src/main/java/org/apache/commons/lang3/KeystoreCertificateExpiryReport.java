@@ -568,9 +568,20 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			forEach(map(IntStream.range(0, rowCount), i -> rowCount - i), i -> removeRow(dtm, i));
 			//
-			try (final InputStream is = testAndApply(x -> isFile(x),
-					testAndApply(Objects::nonNull, getText(jtcKeyStore), File::new, null), FileInputStream::new,
-					null)) {
+			File file = testAndApply(Objects::nonNull, getText(jtcKeyStore), File::new, null);
+			//
+			if (!isFile(file)) {
+				//
+				if (isFile(file = new File(System.getProperty("java.home"),
+						String.join(File.separator, "lib", "security", "cacerts")))) {
+					//
+					setText(jtcKeyStore, getAbsolutePath(file));
+					//
+				} // if
+					//
+			} // if
+				//
+			try (final InputStream is = testAndApply(x -> isFile(x), file, FileInputStream::new, null)) {
 				//
 				final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 				//
