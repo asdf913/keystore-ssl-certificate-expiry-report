@@ -539,7 +539,11 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	}
 
 	private static <T> T getAsBooleanAndGet(final BooleanSupplier booleanSupplier, final Supplier<T> supplier) {
-		return booleanSupplier != null && booleanSupplier.getAsBoolean() ? get(supplier) : null;
+		return getAsBoolean(booleanSupplier) ? get(supplier) : null;
+	}
+
+	private static boolean getAsBoolean(final BooleanSupplier instance) {
+		return instance != null && instance.getAsBoolean();
 	}
 
 	private static <T> T get(final Supplier<T> instance) {
@@ -555,8 +559,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final JFileChooser jfc = new JFileChooser(".");
 			//
-			if (Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode())
-					&& jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+			if (testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
+					() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)) {
 				//
 				setText(jtcKeyStore, getAbsolutePath(jfc.getSelectedFile()));
 				//
@@ -623,6 +627,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	private static boolean testAndGetAsBoolean(final boolean condition, final BooleanSupplier booleanSupplier) {
+		return condition && getAsBoolean(booleanSupplier);
 	}
 
 	private static Object getSource(final EventObject instance) {
