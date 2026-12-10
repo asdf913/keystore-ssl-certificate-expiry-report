@@ -579,10 +579,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				Map<String, X509Certificate> x509CertificateMap = null;
 				//
-				final LocalDate localDate = datePicker != null ? datePicker.getDate() : null;
-				//
-				Date date = testAndApply(Objects::nonNull, toInstant(atStartOfDay(localDate, ZoneId.systemDefault())),
-						Date::from, null);
+				Date date = testAndApply(Objects::nonNull,
+						toInstant(atStartOfDay(getDate(datePicker), ZoneId.systemDefault())), Date::from, null);
 				//
 				while (hasMoreElements(aliases)) {
 					//
@@ -640,6 +638,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		//
 		return field == null || Narcissus.getField(zoneId, field) != null ? instance.atStartOfDay(zoneId) : null;
 		//
+	}
+
+	private static LocalDate getDate(final DatePicker instance) {
+		return instance != null ? instance.getDate() : null;
 	}
 
 	private static void setDate(final DatePicker instance, final LocalDate optionalDate) {
