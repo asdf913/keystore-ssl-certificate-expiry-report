@@ -338,12 +338,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			pack(jFrame);
 			//
-			if (!isTestMode()) {
-				//
-				setVisible(jFrame, true);
-				//
-			} // if
-				//
+			testAndRun(!isTestMode(), () -> setVisible(jFrame, true));
+			//
 			return;
 			//
 		} // if
@@ -457,6 +453,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static void testAndRun(final boolean condition, final Runnable runnable) {
+		if (condition && runnable != null) {
+			runnable.run();
+		}
 	}
 
 	private static void add(final Container instance, final Component comp) {
