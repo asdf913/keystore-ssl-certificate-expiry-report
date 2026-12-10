@@ -624,16 +624,18 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
-				if (LOG != null) {
-					//
-					LOG.error(getMessage(e), e);
-					//
-				} // if
-					//
+				error(LOG, getMessage(e), e);
+				//
 			} // try
 				//
 		} // if
 			//
+	}
+
+	private static void error(final Logger instance, final String msg, final Throwable t) {
+		if (instance != null) {
+			instance.error(msg, t);
+		}
 	}
 
 	private static String getMessage(final Throwable instance) {
