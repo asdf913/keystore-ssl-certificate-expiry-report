@@ -581,8 +581,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				final LocalDate localDate = datePicker != null ? datePicker.getDate() : null;
 				//
-				Date date = localDate != null ? Date.from(toInstant(localDate.atStartOfDay(ZoneId.systemDefault())))
-						: null;
+				Date date = testAndApply(Objects::nonNull, toInstant(atStartOfDay(localDate, ZoneId.systemDefault())),
+						Date::from, null);
 				//
 				while (hasMoreElements(aliases)) {
 					//
@@ -622,6 +622,24 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	private static ZonedDateTime atStartOfDay(final LocalDate instance, final ZoneId zoneId) {
+		//
+		if (instance == null || zoneId == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(zoneId), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "rules")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(zoneId, field) != null ? instance.atStartOfDay(zoneId) : null;
+		//
 	}
 
 	private static void setDate(final DatePicker instance, final LocalDate optionalDate) {
