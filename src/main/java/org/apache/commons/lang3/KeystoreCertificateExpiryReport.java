@@ -623,7 +623,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
-
 	}
 
 	private static Object getSource(final EventObject instance) {
