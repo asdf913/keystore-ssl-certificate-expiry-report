@@ -64,6 +64,7 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -554,12 +555,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} else if (Objects.equals(source, btnExecute)) {
 			//
-			for (int i = getRowCount(dtm) - 1; i >= 0; i--) {
-				//
-				removeRow(dtm, i);
-				//
-			} // for
-				//
+			final int rowCount = getRowCount(dtm);
+			//
+			forEach(map(IntStream.range(0, rowCount), i -> rowCount - i), i -> removeRow(dtm, i));
+			//
 			try (final InputStream is = testAndApply(x -> isFile(x),
 					testAndApply(Objects::nonNull, getText(jtcKeyStore), File::new, null), FileInputStream::new,
 					null)) {
@@ -617,6 +616,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	private static void forEach(final IntStream instance, final IntConsumer action) {
+		if (instance != null) {
+			instance.forEach(action);
+		}
 	}
 
 	private static ZonedDateTime atStartOfDay(final LocalDate instance, final ZoneId zoneId) {
