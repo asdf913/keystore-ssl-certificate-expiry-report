@@ -595,20 +595,11 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				setDate(datePicker, toLocalDate(atZone(toInstant(date), ZoneId.systemDefault())));
 				//
-				if (iterator(entrySet(x509CertificateMap)) != null) {
-					//
-					DateFormat df = null;
-					//
-					for (final Entry<String, X509Certificate> entry : entrySet(x509CertificateMap)) {
-						//
-						addRow(dtm, new Object[] { getKey(entry), format(
-								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")),
-								getNotAfter(getValue(entry))) });
-						//
-					} // for
-						//
-				} // if
-					//
+				final DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				//
+				forEach(entrySet(x509CertificateMap),
+						x -> addRow(dtm, new Object[] { getKey(x), format(df, getNotAfter(getValue(x))) }));
+				//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
 				error(LOG, getMessage(e), e);
@@ -617,6 +608,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+
 	}
 
 	private static Object getSource(final EventObject instance) {
@@ -2052,6 +2044,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static <T> Stream<T> stream(final Collection<T> instance) {
 		return instance != null ? instance.stream() : null;
+	}
+
+	private static <T> void forEach(final Iterable<T> instance, final Consumer<? super T> action) {
+		if (instance != null) {
+			instance.forEach(action);
+		}
 	}
 
 	private static <T> void forEach(final Stream<T> instance, final Consumer<? super T> action) {
