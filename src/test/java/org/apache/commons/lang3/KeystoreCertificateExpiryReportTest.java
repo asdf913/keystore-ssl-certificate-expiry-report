@@ -698,6 +698,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(getClass(ZoneId.systemDefault())));
 					//
+				} else if (Objects.equals(parameterType, AbstractButton.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(JButton.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));

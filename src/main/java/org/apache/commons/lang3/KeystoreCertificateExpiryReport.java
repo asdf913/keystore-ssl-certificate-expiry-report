@@ -78,6 +78,7 @@ import java.util.stream.Stream;
 
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -322,15 +323,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							f -> getType(f) != null && getType(f).isAssignableFrom(AbstractButton.class)),
 							f -> cast(AbstractButton.class,
 									isStatic(f) ? Narcissus.getStaticField(f) : Narcissus.getField(instance, f))),
-					Objects::nonNull), x -> {
-						//
-						if (x != null) {
-							//
-							x.addActionListener(instance);
-							//
-						} // if
-							//
-					});
+					Objects::nonNull), x -> addActionListener(x, instance));
 			//
 			final JFrame jFrame = getAsBooleanAndGet(() -> !GraphicsEnvironment.isHeadless(), JFrame::new);
 			//
@@ -452,6 +445,28 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			} // if
 				//
 		} // try
+			//
+	}
+
+	private static void addActionListener(final AbstractButton instance, final ActionListener actionListener) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "listenerList")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.addActionListener(actionListener);
+			//
+		} // if
 			//
 	}
 
