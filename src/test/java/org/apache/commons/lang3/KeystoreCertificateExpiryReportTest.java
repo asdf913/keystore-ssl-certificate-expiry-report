@@ -983,7 +983,7 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Method m = null;
 		//
-		Object instance = null, result = null;
+		Object methodVisitorImpl = null, result = null;
 		//
 		Collection<Object> collection = null;
 		//
@@ -1036,13 +1036,13 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			} else {
 				//
-				if (instance == null && clz != null) {
+				if (methodVisitorImpl == null && clz != null) {
 					//
-					instance = Narcissus.allocateInstance(clz);
+					methodVisitorImpl = Narcissus.allocateInstance(clz);
 					//
 				} // if
 					//
-				result = Narcissus.invokeMethod(instance, m, os);
+				result = Narcissus.invokeMethod(methodVisitorImpl, m, os);
 				//
 			} // if
 				//
