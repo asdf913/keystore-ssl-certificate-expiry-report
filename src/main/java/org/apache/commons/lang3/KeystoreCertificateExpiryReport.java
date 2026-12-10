@@ -845,7 +845,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static boolean endsWith(final String instance, final String suffix) {
 		//
-		if (Boolean.logicalOr(instance == null, suffix == null)) {
+		if (instance == null || suffix == null) {
 			//
 			return false;
 			//
