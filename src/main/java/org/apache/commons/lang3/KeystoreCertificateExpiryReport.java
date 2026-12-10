@@ -317,10 +317,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))));
 			//
 			forEach(filter(
-					map(filter(
-							stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList,
-									null)),
-							f -> getType(f) != null && getType(f).isAssignableFrom(AbstractButton.class)),
+					map(filter(stream(
+							testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+							f -> isAssignableFrom(getType(f), AbstractButton.class)),
 							f -> cast(AbstractButton.class,
 									isStatic(f) ? Narcissus.getStaticField(f) : Narcissus.getField(instance, f))),
 					Objects::nonNull), x -> addActionListener(x, instance));
@@ -446,6 +445,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static boolean isAssignableFrom(final Class<?> a, final Class<?> b) {
+		return a != null && b != null && a.isAssignableFrom(b);
 	}
 
 	private static void addActionListener(final AbstractButton instance, final ActionListener actionListener) {

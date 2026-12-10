@@ -78,7 +78,8 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
-			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET = null;
+			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET,
+			METHOD_IS_ASSIGNABLE_FROM = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -145,6 +146,9 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_GET_AS_BOOLEAN_AND_GET = clz.getDeclaredMethod("getAsBooleanAndGet", BooleanSupplier.class,
 				Supplier.class)).setAccessible(true);
+		//
+		(METHOD_IS_ASSIGNABLE_FROM = clz.getDeclaredMethod("isAssignableFrom", Class.class, Class.class))
+				.setAccessible(true);
 		//
 	}
 
@@ -1239,6 +1243,13 @@ class KeystoreCertificateExpiryReportTest {
 				invoke(METHOD_GET_AS_BOOLEAN_AND_GET, null, Reflection.newProxy(BooleanSupplier.class, ih), null));
 		//
 
+	}
+
+	@Test
+	private void testIsAssignableFrom() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_IS_ASSIGNABLE_FROM, null, Object.class, null), Boolean.FALSE);
+		//
 	}
 
 }
