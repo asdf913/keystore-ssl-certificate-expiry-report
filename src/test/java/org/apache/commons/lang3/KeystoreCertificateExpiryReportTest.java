@@ -52,6 +52,7 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.text.JTextComponent;
 
 import org.apache.commons.collections4.IterableUtils;
@@ -78,8 +79,8 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
-			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET,
-			METHOD_IS_ASSIGNABLE_FROM = null;
+			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM,
+			METHOD_ADD_ROW = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -149,6 +150,8 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_IS_ASSIGNABLE_FROM = clz.getDeclaredMethod("isAssignableFrom", Class.class, Class.class))
 				.setAccessible(true);
+		//
+		(METHOD_ADD_ROW = clz.getDeclaredMethod("addRow", DefaultTableModel.class, Object[].class)).setAccessible(true);
 		//
 	}
 
@@ -1250,4 +1253,10 @@ class KeystoreCertificateExpiryReportTest {
 		//
 	}
 
+	@Test
+	private void testAddRow() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_ADD_ROW, null, new DefaultTableModel(), null));
+		//
+	}
 }

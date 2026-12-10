@@ -610,14 +610,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					for (final Entry<String, X509Certificate> entry : entrySet(x509CertificateMap)) {
 						//
-						if (dtm != null) {
-							//
-							dtm.addRow(new Object[] { getKey(entry), format(
-									df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")),
-									getNotAfter(getValue(entry))) });
-							//
-						} // if
-							//
+						addRow(dtm, new Object[] { getKey(entry), format(
+								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")),
+								getNotAfter(getValue(entry))) });
+						//
 					} // for
 						//
 				} // if
@@ -628,6 +624,27 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} // try
 				//
+		} // if
+			//
+	}
+
+	private static void addRow(final DefaultTableModel instance, final Object[] row) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+						f -> Objects.equals(getName(f), "dataVector")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if ((field == null || Narcissus.getField(instance, field) != null)) {
+			//
+			instance.addRow(row);
+			//
 		} // if
 			//
 	}
