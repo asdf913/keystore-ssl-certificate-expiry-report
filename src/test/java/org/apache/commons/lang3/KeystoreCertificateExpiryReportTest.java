@@ -54,6 +54,7 @@ import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 import javax.swing.text.JTextComponent;
 
 import org.apache.commons.collections4.IterableUtils;
@@ -166,7 +167,7 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
-		private Integer size, modifiers, applyAsInt;
+		private Integer size, modifiers, applyAsInt, rowCount;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -295,6 +296,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof BooleanSupplier && Objects.equals(name, "getAsBoolean")) {
 				//
 				return getAsBoolean;
+				//
+			} else if (proxy instanceof TableModel && Objects.equals(name, "getRowCount")) {
+				//
+				return rowCount;
 				//
 			} // if
 				//
