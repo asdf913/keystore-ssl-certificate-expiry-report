@@ -1,7 +1,9 @@
 package org.apache.commons.lang3;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.DataInputStream;
@@ -286,7 +288,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			instance.setLayout(new MigLayout());
 			//
-			instance.add(new JLabel("Key Store"));
+			add(instance, new JLabel("Key Store"));
 			//
 			final String growx = "growx";
 			//
@@ -296,21 +298,21 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			instance.add(instance.btnKeyStore = new JButton("Select"), wrap);
 			//
-			instance.add(new JLabel("Password"));
+			add(instance, new JLabel("Password"));
 			//
 			instance.add(instance.jtcPassword = new JPasswordField(), String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("Date"));
+			add(instance, new JLabel("Date"));
 			//
 			instance.add(instance.datePicker = new DatePicker(), wrap);
 			//
-			instance.add(new JLabel());
+			add(instance, new JLabel());
 			//
 			instance.add(instance.btnExecute = new JButton("Execute"), wrap);
 			//
-			instance.add(new JLabel());
+			add(instance, new JLabel());
 			//
-			instance.add(new JScrollPane(
+			add(instance, new JScrollPane(
 					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))));
 			//
 			forEach(filter(
@@ -332,14 +334,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final JFrame jFrame = getAsBooleanAndGet(() -> !GraphicsEnvironment.isHeadless(), JFrame::new);
 			//
-			if (jFrame != null) {
-				//
-				jFrame.add(instance);
-				//
-				jFrame.pack();
-				//
-			} // if
-				//
+			add(jFrame, instance);
+			//
+			pack(jFrame);
+			//
 			if (!isTestMode()) {
 				//
 				setVisible(jFrame, true);
@@ -458,6 +456,49 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			} // if
 				//
 		} // try
+			//
+	}
+
+	private static void add(final Container instance, final Component comp) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "component")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.add(comp);
+			//
+		} // if
+			//
+	}
+
+	private static void pack(final Window instance) {
+		//
+		if (instance == null || GraphicsEnvironment.isHeadless()) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+						f -> Objects.equals(getName(f), "objectLock")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.pack();
+			//
+		} // if
 			//
 	}
 
