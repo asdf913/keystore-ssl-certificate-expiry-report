@@ -49,6 +49,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.EventObject;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -540,7 +541,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Override
 	public void actionPerformed(final ActionEvent evt) {
 		//
-		final Object source = evt != null ? evt.getSource() : null;
+		final Object source = getSource(evt);
 		//
 		if (Objects.equals(source, btnKeyStore)) {
 			//
@@ -616,6 +617,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	private static Object getSource(final EventObject instance) {
+		return instance != null ? instance.getSource() : null;
 	}
 
 	private static void forEach(final IntStream instance, final IntConsumer action) {
