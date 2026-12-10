@@ -1232,7 +1232,6 @@ class KeystoreCertificateExpiryReportTest {
 	@Test
 	private void testGetAsBooleanAndGet() throws IllegalAccessException, InvocationTargetException {
 		//
-
 		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
 			//
 			ih.getAsBoolean = Boolean.FALSE;
@@ -1242,7 +1241,6 @@ class KeystoreCertificateExpiryReportTest {
 		Assert.assertNull(
 				invoke(METHOD_GET_AS_BOOLEAN_AND_GET, null, Reflection.newProxy(BooleanSupplier.class, ih), null));
 		//
-
 	}
 
 	@Test
