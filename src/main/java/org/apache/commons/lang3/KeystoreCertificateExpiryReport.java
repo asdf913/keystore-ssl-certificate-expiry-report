@@ -546,7 +546,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final JFileChooser jfc = new JFileChooser(".");
 			//
-			if (!GraphicsEnvironment.isHeadless() && !isTestMode()
+			if (Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode())
 					&& jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 				//
 				setText(jtcKeyStore, getAbsolutePath(jfc.getSelectedFile()));
