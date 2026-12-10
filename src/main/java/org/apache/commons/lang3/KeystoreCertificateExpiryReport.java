@@ -125,6 +125,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static final String VALUE = "value";
 
+	private static final String PARENT_PATTERN = "parentPattern";
+
 	private static class ClassVisitorImpl extends ClassVisitor {
 
 		private MethodVisitor mv = null;
@@ -960,7 +962,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		final Field parentPattern = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
-						f -> Objects.equals(getName(f), "parentPattern")), Collectors.toList()),
+						f -> Objects.equals(getName(f), PARENT_PATTERN)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (parentPattern == null || Narcissus.getField(instance, parentPattern) == null) {
@@ -991,7 +993,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		final Field parentPattern = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
-						f -> Objects.equals(getName(f), "parentPattern")), Collectors.toList()),
+						f -> Objects.equals(getName(f), PARENT_PATTERN)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (parentPattern == null || Narcissus.getField(instance, parentPattern) == null) {
@@ -1014,7 +1016,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		final Field parentPattern = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
-						f -> Objects.equals(getName(f), "parentPattern")), Collectors.toList()),
+						f -> Objects.equals(getName(f), PARENT_PATTERN)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (parentPattern == null || Narcissus.getField(instance, parentPattern) == null) {
