@@ -58,10 +58,12 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
@@ -327,7 +329,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							//
 					});
 			//
-			final JFrame jFrame = !GraphicsEnvironment.isHeadless() ? new JFrame() : null;
+			final JFrame jFrame = getAsBooleanAndGet(() -> !GraphicsEnvironment.isHeadless(), JFrame::new);
 			//
 			if (jFrame != null) {
 				//
@@ -456,6 +458,14 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static <T> T getAsBooleanAndGet(final BooleanSupplier booleanSupplier, final Supplier<T> supplier) {
+		return booleanSupplier != null && booleanSupplier.getAsBoolean() ? get(supplier) : null;
+	}
+
+	private static <T> T get(final Supplier<T> instance) {
+		return instance != null ? instance.get() : null;
 	}
 
 	@Override

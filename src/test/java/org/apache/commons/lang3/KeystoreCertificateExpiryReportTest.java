@@ -36,8 +36,10 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -75,7 +77,7 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
-			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP = null;
+			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -140,11 +142,14 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_GROUP = clz.getDeclaredMethod("group", MatchResult.class)).setAccessible(true);
 		//
+		(METHOD_GET_AS_BOOLEAN_AND_GET = clz.getDeclaredMethod("getAsBooleanAndGet", BooleanSupplier.class,
+				Supplier.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, containsKey, hasMoreElements, add, contains;
+		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
 		private Integer size, modifiers, applyAsInt;
 
@@ -251,7 +256,8 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof FailableSupplier && Objects.equals(name, "get")) {
+			} else if (Boolean.logicalOr(proxy instanceof FailableSupplier, proxy instanceof Supplier)
+					&& Objects.equals(name, "get")) {
 				//
 				return null;
 				//
@@ -270,6 +276,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof ChronoZonedDateTime && Objects.equals(name, "toInstant")) {
 				//
 				return null;
+				//
+			} else if (proxy instanceof BooleanSupplier && Objects.equals(name, "getAsBoolean")) {
+				//
+				return getAsBoolean;
 				//
 			} // if
 				//
@@ -1208,6 +1218,22 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		Assert.assertEquals(invoke(METHOD_GROUP, null, matcher), string);
 		//
+	}
+
+	@Test
+	private void testGetAsBooleanAndGet() throws IllegalAccessException, InvocationTargetException {
+		//
+
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.getAsBoolean = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertNull(
+				invoke(METHOD_GET_AS_BOOLEAN_AND_GET, null, Reflection.newProxy(BooleanSupplier.class, ih), null));
+		//
+
 	}
 
 }
