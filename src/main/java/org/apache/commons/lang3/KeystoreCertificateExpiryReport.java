@@ -148,6 +148,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	}
 
+	@Target(ElementType.FIELD)
+	@Retention(RetentionPolicy.RUNTIME)
+	private @interface Note {
+		String value();
+	}
+
 	private static class MethodVisitorImpl extends MethodVisitor {
 
 		private boolean athrowFound = false;
@@ -155,12 +161,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		private boolean dataInputStreamReadIntFound = false;
 
 		private Multimap<Integer, Integer> multimap = null;
-
-		@Target(ElementType.FIELD)
-		@Retention(RetentionPolicy.RUNTIME)
-		private @interface Note {
-			String value();
-		}
 
 		@Note("Last Opcode")
 		private int lastOpcode;
@@ -277,7 +277,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private DatePicker datePicker = null;
 
-	private AbstractButton btnKeyStore, btnExecute = null;
+	@Note("Key Store")
+	private AbstractButton btnKeyStore = null;
+
+	private AbstractButton btnExecute = null;
 
 	private DefaultTableModel dtm = null;
 
