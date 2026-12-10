@@ -626,7 +626,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				if (LOG != null) {
 					//
-					LOG.error(e != null ? e.getMessage() : null, e);
+					LOG.error(getMessage(e), e);
 					//
 				} // if
 					//
@@ -634,6 +634,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	private static String getMessage(final Throwable instance) {
+		return instance != null ? instance.getMessage() : null;
 	}
 
 	private static LocalDate toLocalDate(final ZonedDateTime instance) {
