@@ -555,12 +555,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			for (int i = (dtm != null ? dtm.getRowCount() : 0) - 1; i >= 0; i--) {
 				//
-				if (dtm != null) {
-					//
-					dtm.removeRow(i);
-					//
-				} // if
-					//
+				removeRow(dtm, i);
+				//
 			} // for
 				//
 			try (final InputStream is = testAndApply(x -> isFile(x),
@@ -660,6 +656,27 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		if (field == null || Narcissus.getField(instance, field) != null) {
 			//
 			instance.setDate(optionalDate);
+			//
+		} // if
+			//
+	}
+
+	private static void removeRow(final DefaultTableModel instance, final int row) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+						f -> Objects.equals(getName(f), "dataVector")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || IterableUtils.size(cast(Iterable.class, Narcissus.getField(instance, field))) > row) {
+			//
+			instance.removeRow(row);
 			//
 		} // if
 			//

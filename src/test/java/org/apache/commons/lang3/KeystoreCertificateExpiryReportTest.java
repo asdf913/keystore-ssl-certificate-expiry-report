@@ -82,7 +82,7 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
 			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM,
-			METHOD_ADD_ROW, METHOD_SET_DATE = null;
+			METHOD_ADD_ROW, METHOD_REMOVE_ROW, METHOD_SET_DATE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -154,6 +154,9 @@ class KeystoreCertificateExpiryReportTest {
 				.setAccessible(true);
 		//
 		(METHOD_ADD_ROW = clz.getDeclaredMethod("addRow", DefaultTableModel.class, Object[].class)).setAccessible(true);
+		//
+		(METHOD_REMOVE_ROW = clz.getDeclaredMethod("removeRow", DefaultTableModel.class, Integer.TYPE))
+				.setAccessible(true);
 		//
 		(METHOD_SET_DATE = clz.getDeclaredMethod("setDate", DatePicker.class, LocalDate.class)).setAccessible(true);
 		//
@@ -1265,10 +1268,23 @@ class KeystoreCertificateExpiryReportTest {
 	}
 
 	@Test
+	private void testRemoveRow() throws IllegalAccessException, InvocationTargetException {
+		//
+		final DefaultTableModel dtm = new DefaultTableModel();
+		//
+		Assert.assertNull(invoke(METHOD_REMOVE_ROW, null, dtm, 0));
+		//
+		dtm.addRow(new Object[] {});
+		//
+		Assert.assertNull(invoke(METHOD_REMOVE_ROW, null, dtm, 0));
+		//
+	}
+
+	@Test
 	private void testSetDate() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertNull(invoke(METHOD_SET_DATE, null, new DatePicker(), null));
 		//
 	}
-	
+
 }
