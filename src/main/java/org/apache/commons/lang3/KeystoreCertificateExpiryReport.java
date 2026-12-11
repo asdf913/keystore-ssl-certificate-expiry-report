@@ -706,19 +706,13 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			for (int i = 0; dtm != null && i < getRowCount(dtm); i++) {
 				//
-				if ((sb = ObjectUtils.getIfNull(sb, StringBuilder::new)) == null) {
-					//
-					continue;
-					//
-				} // if
-					//
-				length = StringUtils.length(sb);
+				length = StringUtils.length(sb = ObjectUtils.getIfNull(sb, StringBuilder::new));
 				//
 				for (int j = 0; j < columnCount; j++) {
 					//
 					if (StringUtils.length(sb) > length) {
 						//
-						sb.append(' ');
+						append(sb, ' ');
 						//
 					} // if
 						//
@@ -726,17 +720,17 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					if (j < columnCount - 1) {
 						//
-						sb.append(StringUtils.rightPad(toString(value), maxLength[j]));
+						append(sb, StringUtils.rightPad(toString(value), maxLength[j]));
 						//
 					} else {
 						//
-						sb.append(value);
+						append(sb, value);
 						//
 					} // if
 						//
 				} // for
 					//
-				sb.append(System.lineSeparator());
+				append(sb, System.lineSeparator());
 				//
 			} // if
 				//
@@ -1681,11 +1675,48 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		} // if
 			//
 		return (field = testAndApply(x -> IterableUtils.size(x) == 1,
-				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(string))),
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(string), FieldUtils::getAllFieldsList, null)),
 						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(string, field) != null
 						? instance.append(string)
 						: instance;
+		//
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final Object obj) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.append(obj) : instance;
+		//
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final char c) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.append(c) : instance;
 		//
 	}
 

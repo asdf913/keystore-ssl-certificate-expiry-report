@@ -783,10 +783,21 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "replace"),
 							Arrays.equals(parameterTypes,
 									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
-					|| Boolean.logicalAnd(Objects.equals(name, "transformKey"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Multimap.class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "append"),
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "transformKey"), Arrays.equals(parameterTypes,
+							new Class<?>[] { Multimap.class }))
+					|| Boolean
+							.logicalAnd(
+									Objects.equals(name, "append"), Boolean
+											.logicalOr(
+													Boolean.logicalOr(
+															Arrays.equals(parameterTypes,
+																	new Class<?>[] { StringBuilder.class,
+																			String.class }),
+															Arrays.equals(parameterTypes,
+																	new Class<?>[] { StringBuilder.class,
+																			Object.class })),
+													Arrays.equals(parameterTypes,
+															new Class<?>[] { StringBuilder.class, Character.TYPE })))
 					|| Boolean.logicalAnd(Objects.equals(name, "toString"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getFieldsByNames"),
