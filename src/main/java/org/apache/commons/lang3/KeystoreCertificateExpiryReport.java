@@ -356,7 +356,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			add(instance, instance.btnCopy = new JButton("Copy"));
 			//
-			instance.btnCopy.setEnabled(false);
+			setEnabled(instance.btnCopy, false);
 			//
 			forEach(filter(
 					map(filter(stream(
@@ -486,6 +486,28 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			} // if
 				//
 		} // try
+			//
+	}
+
+	private static void setEnabled(final Component instance, final boolean enabled) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "appContext")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setEnabled(enabled);
+			//
+		} // if
 			//
 	}
 
@@ -648,20 +670,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				forEach(entrySet(x509CertificateMap),
 						x -> addRow(dtm, new Object[] { getKey(x), format(df, getNotAfter(getValue(x))) }));
 				//
-				if (btnCopy != null) {
-					//
-					btnCopy.setEnabled(getRowCount(dtm) > 0);
-					//
-				} // if
-					//
+				setEnabled(btnCopy, getRowCount(dtm) > 0);
+				//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
-				if (btnCopy != null) {
-					//
-					btnCopy.setEnabled(false);
-					//
-				} // if
-					//
+				setEnabled(btnCopy, false);
+				//
 				final String rootCauseMessage = getMessage(ExceptionUtils.getRootCause(e));
 				//
 				if (Objects.equals(rootCauseMessage, "Password verification failed")) {
