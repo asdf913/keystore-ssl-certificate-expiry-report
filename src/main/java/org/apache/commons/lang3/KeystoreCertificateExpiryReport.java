@@ -688,7 +688,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
 			//
-			for (int i = 0; i < getRowCount(dtm); i++) {
+			forEach(IntStream.range(0, getRowCount(dtm)), i -> {
 				//
 				for (int j = 0; j < columnCount - 1; j++) {
 					//
@@ -696,8 +696,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // for
 					//
-			} // for
-				//
+			});
+			//
 			StringBuilder sb = null;
 			//
 			int length;
