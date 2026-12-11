@@ -1,5 +1,6 @@
 package org.apache.commons.lang3;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
@@ -79,6 +80,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.swing.AbstractButton;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -89,8 +91,12 @@ import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.border.Border;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
+import javax.swing.text.Document;
 import javax.swing.text.JTextComponent;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -119,7 +125,7 @@ import com.sun.jna.platform.win32.Kernel32Util;
 import io.github.toolfactory.narcissus.Narcissus;
 import net.miginfocom.swing.MigLayout;
 
-public class KeystoreCertificateExpiryReport extends JPanel implements ActionListener {
+public class KeystoreCertificateExpiryReport extends JPanel implements ActionListener, DocumentListener {
 
 	private static final long serialVersionUID = 4745631769224952488L;
 
@@ -291,6 +297,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private DefaultTableModel dtm = null;
 
+	private Border border = null;
+
+	private Document documentPassword = null;
+
 	public static void main(final String[] args) throws Throwable {
 		//
 		final Map<String, String> map = toMap(args);
@@ -315,6 +325,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			instance.add(instance.jtcPassword = new JPasswordField(), String.format("%1$s,%2$s", growx, wrap));
 			//
+			if ((instance.documentPassword = instance.jtcPassword.getDocument()) != null) {
+				//
+				instance.documentPassword.addDocumentListener(instance);
+				//
+			} // if
+				//
 			add(instance, new JLabel("Date"));
 			//
 			instance.add(instance.datePicker = new DatePicker(), wrap);
@@ -585,6 +601,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 				//
+				if (jtcPassword != null) {
+					//
+					jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+					//
+				} // if
+					//
 				load(keyStore, is, toCharArray(getText(jtcPassword)));
 				//
 				final Enumeration<String> aliases = aliases(keyStore);
@@ -625,6 +647,14 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				if (Objects.equals(rootCauseMessage, "Password verification failed")) {
 					//
+					if (jtcPassword != null) {
+						//
+						border = ObjectUtils.getIfNull(border, jtcPassword.getBorder());
+						//
+						jtcPassword.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
+						//
+					} // if
+						//
 					JOptionPane.showMessageDialog(null, rootCauseMessage);
 					//
 				} else {
@@ -637,6 +667,43 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // if
 			//
+	}
+
+	@Override
+	public void changedUpdate(final DocumentEvent evt) {
+		//
+		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+			//
+			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			//
+		} // if
+			//
+	}
+
+	@Override
+	public void insertUpdate(final DocumentEvent evt) {
+		//
+		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+			//
+			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			//
+		} // if
+			//
+	}
+
+	@Override
+	public void removeUpdate(final DocumentEvent evt) {
+		//
+		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+			//
+			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			//
+		} // if
+			//
+	}
+
+	private static Document getDocument(final DocumentEvent instance) {
+		return instance != null ? instance.getDocument() : null;
 	}
 
 	private static boolean testAndGetAsBoolean(final boolean condition, final BooleanSupplier booleanSupplier) {

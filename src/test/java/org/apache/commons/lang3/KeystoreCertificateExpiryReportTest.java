@@ -53,9 +53,12 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JTextField;
+import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
+import javax.swing.text.Document;
 import javax.swing.text.JTextComponent;
+import javax.swing.text.PlainDocument;
 
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.io.FileUtils;
@@ -168,6 +171,8 @@ class KeystoreCertificateExpiryReportTest {
 		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
 		private Integer size, modifiers, applyAsInt, rowCount;
+
+		private Document document;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -301,6 +306,10 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return rowCount;
 				//
+			} else if (proxy instanceof DocumentEvent && Objects.equals(name, "getDocument")) {
+				//
+				return document;
+				//
 			} // if
 				//
 			throw new Throwable(name);
@@ -313,10 +322,12 @@ class KeystoreCertificateExpiryReportTest {
 
 	private KeystoreCertificateExpiryReport instance = null;
 
+	private DocumentEvent documentEvent = null;
+
 	@BeforeMethod
 	private void beforeMethod() throws Throwable {
 		//
-		ih = new IH();
+		documentEvent = Reflection.newProxy(DocumentEvent.class, ih = new IH());
 		//
 		instance = cast(KeystoreCertificateExpiryReport.class,
 				Narcissus.allocateInstance(KeystoreCertificateExpiryReport.class));
@@ -1289,6 +1300,75 @@ class KeystoreCertificateExpiryReportTest {
 	private void testSetDate() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertNull(invoke(METHOD_SET_DATE, null, new DatePicker(), null));
+		//
+	}
+
+	@Test
+	void testChangedUpdate() throws IllegalAccessException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		FieldUtils.writeDeclaredField(instance, "jtcPassword", new JTextField(), true);
+		//
+		instance.changedUpdate(documentEvent);
+		//
+		if (ih != null) {
+			//
+			ih.document = new PlainDocument();
+			//
+		} // if
+			//
+		instance.changedUpdate(documentEvent);
+		//
+	}
+
+	@Test
+	void testInsertUpdate() throws IllegalAccessException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		FieldUtils.writeDeclaredField(instance, "jtcPassword", new JTextField(), true);
+		//
+		instance.insertUpdate(documentEvent);
+		//
+		if (ih != null) {
+			//
+			ih.document = new PlainDocument();
+			//
+		} // if
+			//
+		instance.insertUpdate(documentEvent);
+		//
+	}
+
+	@Test
+	void testRemoveUpdate() throws IllegalAccessException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		FieldUtils.writeDeclaredField(instance, "jtcPassword", new JTextField(), true);
+		//
+		instance.removeUpdate(documentEvent);
+		//
+		if (ih != null) {
+			//
+			ih.document = new PlainDocument();
+			//
+		} // if
+			//
+		instance.removeUpdate(documentEvent);
 		//
 	}
 
