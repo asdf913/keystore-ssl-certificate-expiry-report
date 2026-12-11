@@ -734,9 +734,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			final Toolkit toolkit = Toolkit.getDefaultToolkit();
 			//
-			final Clipboard clipboard = toolkit != null ? toolkit.getSystemClipboard() : null;
+			final Clipboard clipboard = toolkit != null && !isTestMode() ? toolkit.getSystemClipboard() : null;
 			//
-			if (clipboard != null && !isTestMode()) {
+			if (clipboard != null) {
 				//
 				clipboard.setContents(new StringSelection(toString(sb)), null);
 				//
