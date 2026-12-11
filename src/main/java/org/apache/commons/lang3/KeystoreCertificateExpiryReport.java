@@ -561,13 +561,11 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final JFileChooser jfc = new JFileChooser(".");
 			//
-			if (testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
-					() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)) {
-				//
-				setText(jtcKeyStore, getAbsolutePath(jfc.getSelectedFile()));
-				//
-			} // if
-				//
+			testAndRun(
+					testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
+							() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
+					() -> setText(jtcKeyStore, getAbsolutePath(jfc.getSelectedFile())));
+			//
 		} else if (Objects.equals(source, btnExecute)) {
 			//
 			final int rowCount = getRowCount(dtm);
