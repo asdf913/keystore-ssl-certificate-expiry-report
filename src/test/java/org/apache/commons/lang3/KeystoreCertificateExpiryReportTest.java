@@ -1,6 +1,8 @@
 package org.apache.commons.lang3;
 
 import java.awt.Component;
+import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.DataOutputStream;
@@ -734,6 +736,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(JButton.class));
 					//
+				} else if (Objects.equals(parameterType, Toolkit.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(getClass(Toolkit.getDefaultToolkit())));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -748,8 +754,25 @@ class KeystoreCertificateExpiryReportTest {
 			//
 			toString = Objects.toString(m);
 			//
+			if (Boolean.logicalAnd(Objects.equals(name = getName(m), "getSystemClipboard"),
+					Arrays.equals(parameterTypes, new Class<?>[] { Toolkit.class }))) {
+				//
+				if (GraphicsEnvironment.isHeadless()) {
+					//
+					Assert.assertNull(result, toString);
+					//
+				} else {
+					//
+					Assert.assertNotNull(result, toString);
+					//
+				} // if
+					//
+				continue;
+				//
+			} // if
+				//
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
-					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "getClass"),
+					|| Boolean.logicalAnd(Objects.equals(name, "getClass"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))

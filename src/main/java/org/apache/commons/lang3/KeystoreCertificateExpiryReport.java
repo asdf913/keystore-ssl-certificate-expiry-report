@@ -115,8 +115,11 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.Triple;
+import org.javatuples.Quartet;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
@@ -737,10 +740,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} // if
 				//
-			final Toolkit toolkit = Toolkit.getDefaultToolkit();
-			//
-			setContents(toolkit != null && !isTestMode() ? toolkit.getSystemClipboard() : null,
-					new StringSelection(toString(sb)), null);
+			setContents(getSystemClipboard(Toolkit.getDefaultToolkit()), new StringSelection(toString(sb)), null);
 			//
 			return;
 			//
@@ -769,6 +769,94 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} // if
 			//
+	}
+
+	private static Clipboard getSystemClipboard(final Toolkit instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final int api = Opcodes.ASM9;
+		//
+		final List<Entry<Integer, String>> typeInsnList = new ArrayList<>();
+		//
+		final List<Integer> insnList = new ArrayList<>();
+		//
+		final List<Quartet<Integer, String, String, String>> methodInsnList = new ArrayList<>();
+		//
+		final List<Triple<String, String, String>> visitLocalVariableList = new ArrayList<>();
+		//
+		final MethodVisitor mv = new MethodVisitor(api) {
+
+			@Override
+			public void visitInsn(final int opcode) {
+				add(insnList, opcode);
+			}
+
+			@Override
+			public void visitLocalVariable(final String name, final String descriptor, final String signature,
+					final Label start, final Label end, final int index) {
+				add(visitLocalVariableList, Triple.of(name, descriptor, descriptor));
+			}
+
+			@Override
+			public void visitMethodInsn(final int opcode, final String owner, final String name,
+					final String descriptor, boolean isInterface) {
+				add(methodInsnList, Quartet.with(opcode, owner, name, descriptor));
+			}
+
+			@Override
+			public void visitTypeInsn(final int opcode, final String type) {
+				add(typeInsnList, Pair.of(opcode, type));
+			}
+
+		};
+		//
+		final ClassVisitor cv = new ClassVisitor(api) {
+			//
+			@Override
+			public MethodVisitor visitMethod(final int access, final String name, final String descriptor,
+					final String signature, final String[] exceptions) {
+				//
+				return Objects.equals(name, "getSystemClipboard") ? mv
+						: super.visitMethod(access, name, descriptor, signature, exceptions);
+				//
+			}
+			//
+		};
+		//
+		final Class<?> clz = getClass(instance);
+		//
+		try (final InputStream is = getResourceAsStream(clz,
+				String.format("/%1$s.class", replace(getName(clz), '.', '/')))) {
+			//
+			new ClassReader(is).accept(cv, 0);
+			//
+		} catch (final IOException e) {
+			//
+			error(LOG, getMessage(e), e);
+			//
+		} // try
+			//
+		if (CollectionUtils.isEqualCollection(typeInsnList,
+				Collections.singleton(Pair.of(187, "java/awt/HeadlessException")))
+				&& CollectionUtils.isEqualCollection(insnList, Arrays.asList(89, 191))
+				&& CollectionUtils.isEqualCollection(methodInsnList,
+						Collections.singleton(Quartet.with(183, "java/awt/HeadlessException", "<init>", "()V")))
+				&& CollectionUtils.isEqualCollection(visitLocalVariableList,
+						Collections
+								.singleton(Triple.of("this", "Lsun/awt/HeadlessToolkit;", "Lsun/awt/HeadlessToolkit;")))
+				&& GraphicsEnvironment.isHeadless()) {
+			//
+			return null;
+			//
+		} // if
+			//
+		return instance.getSystemClipboard();
+		//
 	}
 
 	private static void setContents(final Clipboard instance, final Transferable contents, final ClipboardOwner owner) {
