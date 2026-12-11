@@ -1162,8 +1162,16 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		} // if
 			//
-			// btnExecute
+			// btnKeyStore
 			//
+		final AbstractButton btnKeyStore = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnKeyStore", btnKeyStore, true);
+		//
+		instance.actionPerformed(new ActionEvent(btnKeyStore, 0, null));
+		//
+		// btnExecute
+		//
 		final AbstractButton btnExecute = new JButton();
 		//
 		FieldUtils.writeDeclaredField(instance, "btnExecute", btnExecute, true);

@@ -576,16 +576,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		//
 		final Object source = getSource(evt);
 		//
-		if (Objects.equals(source, btnKeyStore)) {
-			//
-			final JFileChooser jfc = new JFileChooser(".");
-			//
-			testAndRun(
-					testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
-							() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
-					() -> setText(jtcKeyStore, getAbsolutePath(jfc.getSelectedFile())));
-			//
-		} else if (Objects.equals(source, btnExecute)) {
+		if (Objects.equals(source, btnExecute)) {
 			//
 			final int rowCount = getRowCount(dtm);
 			//
@@ -660,6 +651,31 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 			} // try
 				//
+			return;
+			//
+		} // if
+			//
+		actionPerformed(this, source);
+		//
+	}
+
+	private static void actionPerformed(final KeystoreCertificateExpiryReport instance, final Object source) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		if (Objects.equals(source, instance.btnKeyStore)) {
+			//
+			final JFileChooser jfc = new JFileChooser(".");
+			//
+			testAndRun(
+					testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
+							() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
+					() -> setText(instance.jtcKeyStore, getAbsolutePath(jfc.getSelectedFile())));
+			//
 		} // if
 			//
 	}
