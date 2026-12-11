@@ -83,6 +83,7 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
@@ -95,6 +96,7 @@ import javax.swing.text.JTextComponent;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -621,8 +623,18 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
-				error(LOG, getMessage(e), e);
+				final String rootCauseMessage = getMessage(ExceptionUtils.getRootCause(e));
 				//
+				if (Objects.equals(rootCauseMessage, "Password verification failed")) {
+					//
+					JOptionPane.showMessageDialog(null, rootCauseMessage);
+					//
+				} else {
+					//
+					error(LOG, getMessage(e), e);
+					//
+				} // if
+					//
 			} // try
 				//
 		} // if
