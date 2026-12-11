@@ -740,7 +740,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} // if
 				//
-			setContents(getSystemClipboard(Toolkit.getDefaultToolkit()), new StringSelection(toString(sb)), null);
+			setContents(!isTestMode() ? getSystemClipboard(Toolkit.getDefaultToolkit()) : null,
+					new StringSelection(toString(sb)), null);
 			//
 			return;
 			//
