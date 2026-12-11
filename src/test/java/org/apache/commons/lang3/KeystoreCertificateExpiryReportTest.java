@@ -305,10 +305,18 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return getAsBoolean;
 				//
-			} else if (proxy instanceof TableModel && Objects.equals(name, "getRowCount")) {
+			} else if (proxy instanceof TableModel) {
 				//
-				return rowCount;
-				//
+				if (Objects.equals(name, "getRowCount")) {
+					//
+					return rowCount;
+					//
+				} else if (Objects.equals(name, "getValueAt")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} else if (proxy instanceof DocumentEvent && Objects.equals(name, "getDocument")) {
 				//
 				return document;

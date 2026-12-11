@@ -688,11 +688,11 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
 			//
-			for (int i = 0; dtm != null && i < getRowCount(dtm); i++) {
+			for (int i = 0; i < getRowCount(dtm); i++) {
 				//
 				for (int j = 0; j < columnCount - 1; j++) {
 					//
-					maxLength[j] = Math.max(maxLength[j], StringUtils.length(toString(dtm.getValueAt(i, j))));
+					maxLength[j] = Math.max(maxLength[j], StringUtils.length(toString(getValueAt(dtm, i, j))));
 					//
 				} // for
 					//
@@ -704,7 +704,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			Object value = null;
 			//
-			for (int i = 0; dtm != null && i < getRowCount(dtm); i++) {
+			for (int i = 0; i < getRowCount(dtm); i++) {
 				//
 				length = StringUtils.length(sb = ObjectUtils.getIfNull(sb, StringBuilder::new));
 				//
@@ -716,7 +716,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 						//
 					} // if
 						//
-					value = dtm.getValueAt(i, j);
+					value = getValueAt(dtm, i, j);
 					//
 					if (j < columnCount - 1) {
 						//
@@ -764,6 +764,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} // if
 			//
+	}
+
+	private static Object getValueAt(final TableModel instance, final int rowIndex, final int columnIndex) {
+		return instance != null ? instance.getValueAt(rowIndex, columnIndex) : null;
 	}
 
 	private static Clipboard getSystemClipboard(final Toolkit instance) {
