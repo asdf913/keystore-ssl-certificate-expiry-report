@@ -325,12 +325,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			instance.add(instance.jtcPassword = new JPasswordField(), String.format("%1$s,%2$s", growx, wrap));
 			//
-			if ((instance.documentPassword = instance.jtcPassword.getDocument()) != null) {
-				//
-				instance.documentPassword.addDocumentListener(instance);
-				//
-			} // if
-				//
+			addDocumentListener(instance.documentPassword = instance.jtcPassword.getDocument(), instance);
+			//
 			add(instance, new JLabel("Date"));
 			//
 			instance.add(instance.datePicker = new DatePicker(), wrap);
@@ -473,6 +469,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static void addDocumentListener(final Document instance, final DocumentListener documentListener) {
+		if (instance != null) {
+			instance.addDocumentListener(documentListener);
+		}
 	}
 
 	private static boolean isAssignableFrom(final Class<?> a, final Class<?> b) {
