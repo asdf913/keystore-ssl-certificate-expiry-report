@@ -600,10 +600,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				while (hasMoreElements(aliases)) {
 					//
-					if ((date = ObjectUtils.getIfNull(date, Date::new)) != null && DateUtils.truncatedCompareTo(
+					if (DateUtils.truncatedCompareTo(
 							getNotAfter(x509Certificate = cast(X509Certificate.class,
 									getCertificate(keyStore, alias = nextElement(aliases)))),
-							date, Calendar.DATE) <= 0) {
+							date = ObjectUtils.getIfNull(date, Date::new), Calendar.DATE) <= 0) {
 						//
 						put(x509CertificateMap = ObjectUtils.getIfNull(x509CertificateMap, LinkedHashMap::new), alias,
 								x509Certificate);
