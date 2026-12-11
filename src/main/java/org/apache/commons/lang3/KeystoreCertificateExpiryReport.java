@@ -299,7 +299,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Note("Key Store")
 	private AbstractButton btnKeyStore = null;
 
-	private AbstractButton btnExecute, btnCopy = null;
+	@Note("Execute")
+	private AbstractButton btnExecute = null;
+
+	private AbstractButton btnCopy = null;
 
 	private DefaultTableModel dtm = null;
 
