@@ -52,6 +52,7 @@ import java.util.stream.Stream;
 
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
@@ -720,7 +721,8 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(Method.class));
 					//
-				} else if (contains(Arrays.asList(JTextComponent.class, Component.class), parameterType)) {
+				} else if (contains(Arrays.asList(JTextComponent.class, Component.class, JComponent.class),
+						parameterType)) {
 					//
 					add(collection, Narcissus.allocateInstance(JTextField.class));
 					//

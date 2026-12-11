@@ -82,6 +82,7 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -603,12 +604,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 				//
-				if (jtcPassword != null) {
-					//
-					jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
-					//
-				} // if
-					//
+				setBorder(jtcPassword, border = ObjectUtils.getIfNull(border, getBorder(jtcPassword)));
+				//
 				load(keyStore, is, toCharArray(getText(jtcPassword)));
 				//
 				final Enumeration<String> aliases = aliases(keyStore);
@@ -649,14 +646,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				if (Objects.equals(rootCauseMessage, "Password verification failed")) {
 					//
-					if (jtcPassword != null) {
-						//
-						border = ObjectUtils.getIfNull(border, jtcPassword.getBorder());
-						//
-						jtcPassword.setBorder(BorderFactory.createLineBorder(Color.RED, 1));
-						//
-					} // if
-						//
+					border = ObjectUtils.getIfNull(border, getBorder(jtcPassword));
+					//
+					setBorder(jtcPassword, BorderFactory.createLineBorder(Color.RED, 1));
+					//
 					JOptionPane.showMessageDialog(null, rootCauseMessage);
 					//
 				} else {
@@ -671,12 +664,38 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 	}
 
+	private static Border getBorder(final JComponent instance) {
+		return instance != null ? instance.getBorder() : null;
+	}
+
+	private static void setBorder(final JComponent instance, final Border border) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "objectLock")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setBorder(border);
+			//
+		} // if
+			//
+	}
+
 	@Override
 	public void changedUpdate(final DocumentEvent evt) {
 		//
-		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+		if (Objects.equals(getDocument(evt), documentPassword)) {
 			//
-			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			setBorder(jtcPassword, border = ObjectUtils.getIfNull(border, getBorder(jtcPassword)));
 			//
 		} // if
 			//
@@ -685,9 +704,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Override
 	public void insertUpdate(final DocumentEvent evt) {
 		//
-		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+		if (Objects.equals(getDocument(evt), documentPassword)) {
 			//
-			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			setBorder(jtcPassword, border = ObjectUtils.getIfNull(border, getBorder(jtcPassword)));
 			//
 		} // if
 			//
@@ -696,9 +715,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Override
 	public void removeUpdate(final DocumentEvent evt) {
 		//
-		if (Objects.equals(getDocument(evt), documentPassword) && jtcPassword != null) {
+		if (Objects.equals(getDocument(evt), documentPassword)) {
 			//
-			jtcPassword.setBorder(border = ObjectUtils.getIfNull(border, jtcPassword.getBorder()));
+			setBorder(jtcPassword, border = ObjectUtils.getIfNull(border, getBorder(jtcPassword)));
 			//
 		} // if
 			//
