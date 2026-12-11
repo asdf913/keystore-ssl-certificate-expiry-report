@@ -297,9 +297,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private DefaultTableModel dtm = null;
 
-	private Border border = null;
+	private transient Border border = null;
 
-	private Document documentPassword = null;
+	private transient Document documentPassword = null;
 
 	public static void main(final String[] args) throws Throwable {
 		//
