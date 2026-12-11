@@ -173,7 +173,7 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
-		private Integer size, modifiers, applyAsInt, rowCount;
+		private Integer size, modifiers, applyAsInt, rowCount, columnCount;
 
 		private Document document;
 
@@ -310,6 +310,10 @@ class KeystoreCertificateExpiryReportTest {
 				if (Objects.equals(name, "getRowCount")) {
 					//
 					return rowCount;
+					//
+				} else if (Objects.equals(name, "getColumnCount")) {
+					//
+					return columnCount;
 					//
 				} else if (Objects.equals(name, "getValueAt")) {
 					//

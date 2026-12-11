@@ -684,7 +684,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} else if (Objects.equals(source, btnCopy)) {
 			//
-			final int columnCount = dtm != null ? dtm.getColumnCount() : 0;
+			final int columnCount = getColumnCount(dtm);
 			//
 			final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
 			//
@@ -981,6 +981,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static int getRowCount(final TableModel instance) {
 		return instance != null ? instance.getRowCount() : 0;
+	}
+
+	private static int getColumnCount(final TableModel instance) {
+		return instance != null ? instance.getColumnCount() : 0;
 	}
 
 	private static void removeRow(final DefaultTableModel instance, final int row) {
