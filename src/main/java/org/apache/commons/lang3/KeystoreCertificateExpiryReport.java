@@ -721,60 +721,68 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} else if (Objects.equals(source, instance.btnCopy)) {
 			//
-			final DefaultTableModel dtm = instance.dtm;
+			final TableModel tm = instance.dtm;
 			//
-			final int columnCount = getColumnCount(dtm);
+			final int columnCount = getColumnCount(tm);
 			//
 			final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
 			//
-			forEach(IntStream.range(0, getRowCount(dtm)), i -> {
-				forEach(IntStream.range(0, columnCount - 1), j -> maxLength[j] = Math.max(maxLength[j],
-						StringUtils.length(toString(getValueAt(dtm, i, j)))));
+			forEach(IntStream.range(0, getRowCount(tm)), i -> {
+				forEach(IntStream.range(0, columnCount - 1),
+						j -> maxLength[j] = Math.max(maxLength[j], StringUtils.length(toString(getValueAt(tm, i, j)))));
 			});
 			//
-			StringBuilder sb = null;
-			//
-			int length;
-			//
-			Object value = null;
-			//
-			for (int i = 0; i < getRowCount(dtm); i++) {
-				//
-				length = StringUtils.length(sb = ObjectUtils.getIfNull(sb, StringBuilder::new));
-				//
-				for (int j = 0; j < columnCount; j++) {
-					//
-					if (StringUtils.length(sb) > length) {
-						//
-						append(sb, ' ');
-						//
-					} // if
-						//
-					value = getValueAt(dtm, i, j);
-					//
-					if (j < columnCount - 1) {
-						//
-						append(sb, StringUtils.rightPad(toString(value), maxLength[j]));
-						//
-					} else {
-						//
-						append(sb, value);
-						//
-					} // if
-						//
-				} // for
-					//
-				append(sb, System.lineSeparator());
-				//
-			} // if
-				//
 			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
-					new StringSelection(toString(sb)), null);
+					new StringSelection(toString(tm, maxLength)), null);
 			//
 			return;
 			//
 		} // if
 			//
+	}
+
+	private static String toString(final TableModel tm, final int[] maxLength) {
+		//
+		StringBuilder sb = null;
+		//
+		int length;
+		//
+		Object value = null;
+		//
+		final int columnCount = getColumnCount(tm);
+		//
+		for (int i = 0; i < getRowCount(tm); i++) {
+			//
+			length = StringUtils.length(sb = ObjectUtils.getIfNull(sb, StringBuilder::new));
+			//
+			for (int j = 0; j < columnCount; j++) {
+				//
+				if (StringUtils.length(sb) > length) {
+					//
+					append(sb, ' ');
+					//
+				} // if
+					//
+				value = getValueAt(tm, i, j);
+				//
+				if (j < columnCount - 1) {
+					//
+					append(sb, StringUtils.rightPad(toString(value), maxLength[j]));
+					//
+				} else {
+					//
+					append(sb, value);
+					//
+				} // if
+					//
+			} // for
+				//
+			append(sb, System.lineSeparator());
+			//
+		} // for
+			//
+		return toString(sb);
+		//
 	}
 
 	private static Object getValueAt(final TableModel instance, final int rowIndex, final int columnIndex) {
