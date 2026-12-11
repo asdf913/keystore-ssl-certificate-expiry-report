@@ -4,7 +4,10 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.DataInputStream;
@@ -294,7 +297,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Note("Key Store")
 	private AbstractButton btnKeyStore = null;
 
-	private AbstractButton btnExecute = null;
+	private AbstractButton btnExecute, btnCopy = null;
 
 	private DefaultTableModel dtm = null;
 
@@ -338,8 +341,14 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			add(instance, new JLabel());
 			//
-			add(instance, new JScrollPane(
-					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))));
+			instance.add(new JScrollPane(
+					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))), wrap);
+			//
+			add(instance, new JLabel());
+			//
+			add(instance, instance.btnCopy = new JButton("Copy"));
+			//
+			instance.btnCopy.setEnabled(false);
 			//
 			forEach(filter(
 					map(filter(stream(
@@ -631,8 +640,20 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				forEach(entrySet(x509CertificateMap),
 						x -> addRow(dtm, new Object[] { getKey(x), format(df, getNotAfter(getValue(x))) }));
 				//
+				if (btnCopy != null) {
+					//
+					btnCopy.setEnabled(getRowCount(dtm) > 0);
+					//
+				} // if
+					//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
+				if (btnCopy != null) {
+					//
+					btnCopy.setEnabled(false);
+					//
+				} // if
+					//
 				final String rootCauseMessage = getMessage(ExceptionUtils.getRootCause(e));
 				//
 				if (Objects.equals(rootCauseMessage, "Password verification failed")) {
@@ -650,6 +671,76 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				} // if
 					//
 			} // try
+				//
+			return;
+			//
+		} else if (Objects.equals(source, btnCopy)) {
+			//
+			final int columnCount = dtm != null ? dtm.getColumnCount() : 0;
+			//
+			final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
+			//
+			for (int i = 0; dtm != null && i < getRowCount(dtm); i++) {
+				//
+				for (int j = 0; j < columnCount - 1; j++) {
+					//
+					maxLength[j] = Math.max(maxLength[j], StringUtils.length(toString(dtm.getValueAt(i, j))));
+					//
+				} // for
+					//
+			} // for
+				//
+			StringBuilder sb = null;
+			//
+			int length;
+			//
+			Object value = null;
+			//
+			for (int i = 0; dtm != null && i < getRowCount(dtm); i++) {
+				//
+				if ((sb = ObjectUtils.getIfNull(sb, StringBuilder::new)) == null) {
+					//
+					continue;
+					//
+				} // if
+					//
+				length = StringUtils.length(sb);
+				//
+				for (int j = 0; j < columnCount; j++) {
+					//
+					if (StringUtils.length(sb) > length) {
+						//
+						sb.append(' ');
+						//
+					} // if
+						//
+					value = dtm.getValueAt(i, j);
+					//
+					if (j < columnCount - 1) {
+						//
+						sb.append(StringUtils.rightPad(toString(value), maxLength[j]));
+						//
+					} else {
+						//
+						sb.append(value);
+						//
+					} // if
+						//
+				} // for
+					//
+				sb.append(System.lineSeparator());
+				//
+			} // if
+				//
+			final Toolkit toolkit = Toolkit.getDefaultToolkit();
+			//
+			final Clipboard clipboard = toolkit != null ? toolkit.getSystemClipboard() : null;
+			//
+			if (clipboard != null && !isTestMode()) {
+				//
+				clipboard.setContents(new StringSelection(toString(sb)), null);
+				//
+			} // if
 				//
 			return;
 			//
