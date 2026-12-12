@@ -112,6 +112,7 @@ import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.function.FailableRunnable;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
@@ -565,7 +566,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 	}
 
-	private static void testAndRun(final boolean condition, final Runnable runnable) {
+	private static <E extends Throwable> void testAndRun(final boolean condition, final FailableRunnable<E> runnable)
+			throws E {
 		if (condition && runnable != null) {
 			runnable.run();
 		}
@@ -785,12 +787,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // for
 					//
-				if (!isTestMode()) {
-					//
-					wb.write(os);
-					//
-				} // if
-					//
+				testAndRun(!isTestMode(), () -> wb.write(os));
+				//
 				setText(jtcFile, getAbsolutePath(file));
 				//
 			} catch (final IOException e) {
