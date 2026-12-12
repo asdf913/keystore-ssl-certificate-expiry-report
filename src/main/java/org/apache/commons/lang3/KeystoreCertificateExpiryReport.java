@@ -15,8 +15,10 @@ import java.awt.event.ActionListener;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -116,6 +118,11 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.javatuples.Quartet;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -295,7 +302,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Note("Key Store")
 	private JTextComponent jtcKeyStore = null;
 
-	private JTextComponent jtcPassword = null;
+	private JTextComponent jtcPassword, jtcFile = null;
 
 	private DatePicker datePicker = null;
 
@@ -305,7 +312,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Note("Execute")
 	private AbstractButton btnExecute = null;
 
-	private AbstractButton btnCopy = null;
+	private AbstractButton btnCopy, btnExport = null;
 
 	private DefaultTableModel dtm = null;
 
@@ -327,7 +334,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final String growx = "growx";
 			//
-			instance.add(instance.jtcKeyStore = new JTextField(), growx);
+			final int span = 3;
+			//
+			instance.add(instance.jtcKeyStore = new JTextField(), String.format("span %1$s,%2$s", span, growx));
 			//
 			final String wrap = "wrap";
 			//
@@ -335,28 +344,41 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			add(instance, new JLabel("Password"));
 			//
-			instance.add(instance.jtcPassword = new JPasswordField(), String.format("%1$s,%2$s", growx, wrap));
+			instance.add(instance.jtcPassword = new JPasswordField(),
+					String.format("span %1$s,%2$s,%3$s", span, growx, wrap));
 			//
 			addDocumentListener(instance.documentPassword = instance.jtcPassword.getDocument(), instance);
 			//
 			add(instance, new JLabel("Date"));
 			//
-			instance.add(instance.datePicker = new DatePicker(), wrap);
+			instance.add(instance.datePicker = new DatePicker(), String.format("span %1$s,%2$s", span, wrap));
 			//
 			add(instance, new JLabel());
 			//
-			instance.add(instance.btnExecute = new JButton("Execute"), wrap);
+			instance.add(instance.btnExecute = new JButton("Execute"), String.format("span %1$s,%2$s", span - 1, wrap));
 			//
 			add(instance, new JLabel());
 			//
-			instance.add(new JScrollPane(
-					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))), wrap);
+			instance.add(
+					new JScrollPane(new JTable(
+							instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))),
+					String.format("span %1$s,%2$s", span, wrap));
 			//
 			add(instance, new JLabel());
 			//
 			add(instance, instance.btnCopy = new JButton("Copy"));
 			//
 			setEnabled(instance.btnCopy, false);
+			//
+			instance.add(instance.btnExport = new JButton("Export"), wrap);
+			//
+			setEnabled(instance.btnExport, false);
+			//
+			add(instance, new JLabel("Report"));
+			//
+			instance.add(instance.jtcFile = new JTextField(), String.format("span %1$s,%2$s", span, growx));
+			//
+			instance.jtcFile.setEditable(false);
 			//
 			forEach(filter(
 					map(filter(stream(
@@ -636,6 +658,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				setBorder(jtcPassword, border = ObjectUtils.getIfNull(border, getBorder(jtcPassword)));
 				//
+				setText(jtcFile, null);
+				//
 				load(keyStore, is, toCharArray(getText(jtcPassword)));
 				//
 				final Enumeration<String> aliases = aliases(keyStore);
@@ -670,11 +694,17 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				forEach(entrySet(x509CertificateMap),
 						x -> addRow(dtm, new Object[] { getKey(x), format(df, getNotAfter(getValue(x))) }));
 				//
-				setEnabled(btnCopy, getRowCount(dtm) > 0);
+				final boolean enabled = getRowCount(dtm) > 0;
+				//
+				setEnabled(btnCopy, enabled);
+				//
+				setEnabled(btnExport, enabled);
 				//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
 				setEnabled(btnCopy, false);
+				//
+				setEnabled(btnExport, false);
 				//
 				final String rootCauseMessage = getMessage(ExceptionUtils.getRootCause(e));
 				//
@@ -692,6 +722,81 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // if
 					//
+			} // try
+				//
+			return;
+			//
+		} else if (Objects.equals(source, btnExport)) {
+			//
+			final File file = new File(String.format("%1$tY%1$tm%1$td_%1$tH%1$tM.xlsx", new Date()));
+			//
+			try (final Workbook wb = new XSSFWorkbook(); final OutputStream os = new FileOutputStream(file)) {
+				//
+				Sheet sheet = null;
+				//
+				Row row = null;
+				//
+				Cell cell = null;
+				//
+				final int columnCount = getColumnCount(dtm);
+				//
+				for (int i = 0; i < getRowCount(dtm); i++) {
+					//
+					sheet = ObjectUtils.getIfNull(sheet, wb::createSheet);
+					//
+					row = sheet != null ? sheet.createRow(sheet.getPhysicalNumberOfRows()) : null;
+					//
+					for (int j = 0; j < columnCount; j++) {
+						//
+						if (j == 0 && (cell = row != null ? row.createCell(row.getPhysicalNumberOfCells())
+								: null) != null) {
+							//
+							cell.setCellValue(getText(jtcKeyStore));
+							//
+						} // if
+							//
+						if ((cell = row != null ? row.createCell(row.getPhysicalNumberOfCells()) : null) != null) {
+							//
+							cell.setCellValue(toString(getValueAt(dtm, i, j)));
+							//
+						} // if
+							//
+					} // for
+						//
+				} // for
+					//
+				int physicalNumberOfCells = 0;
+				//
+				for (int i = 0; sheet != null && i < sheet.getPhysicalNumberOfRows(); i++) {
+					//
+					if ((row = sheet.getRow(i)) == null) {
+						//
+						continue;
+						//
+					} // if
+						//
+					physicalNumberOfCells = Math.max(physicalNumberOfCells, row.getPhysicalNumberOfCells());
+					//
+				} // for
+					//
+				for (int i = 0; sheet != null && i < physicalNumberOfCells; i++) {
+					//
+					sheet.autoSizeColumn(i);
+					//
+				} // for
+					//
+				if (!isTestMode()) {
+					//
+					wb.write(os);
+					//
+				} // if
+					//
+				setText(jtcFile, getAbsolutePath(file));
+				//
+			} catch (final IOException e) {
+				//
+				error(LOG, getMessage(e), e);
+				//
 			} // try
 				//
 			return;

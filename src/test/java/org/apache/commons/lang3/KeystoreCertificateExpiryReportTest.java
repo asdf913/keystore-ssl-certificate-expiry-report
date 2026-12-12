@@ -1230,11 +1230,27 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		FieldUtils.writeDeclaredField(instance, "btnCopy", btnCopy, true);
 		//
-		instance.actionPerformed(new ActionEvent(btnCopy, 0, null));
+		ActionEvent actionEvent = new ActionEvent(btnCopy, 0, null);
 		//
-		FieldUtils.writeDeclaredField(instance, "dtm", new DefaultTableModel(new Object[] { null, null }, 1), true);
+		instance.actionPerformed(actionEvent);
 		//
-		instance.actionPerformed(new ActionEvent(btnCopy, 0, null));
+		final DefaultTableModel dtm = new DefaultTableModel(new Object[] { null, null }, 1);
+		//
+		FieldUtils.writeDeclaredField(instance, "dtm", dtm, true);
+		//
+		instance.actionPerformed(actionEvent);
+		//
+		// btnCopy
+		//
+		final AbstractButton btnExport = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnExport", btnExport, true);
+		//
+		instance.actionPerformed(actionEvent = new ActionEvent(btnExport, 0, null));
+		//
+		FieldUtils.writeDeclaredField(instance, "dtm", dtm, true);
+		//
+		instance.actionPerformed(actionEvent);
 		//
 	}
 
