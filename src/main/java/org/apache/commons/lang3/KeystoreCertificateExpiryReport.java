@@ -916,9 +916,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					for (int j = 0; j < columnCount; j++) {
 						//
-						if (j == 0 && (cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
+						if (j == 0) {
 							//
-							cell.setCellValue(getText(instance.jtcKeyStore));
+							setCellValue(createCell(row, getPhysicalNumberOfCells(row)), getText(instance.jtcKeyStore));
 							//
 						} // if
 							//
