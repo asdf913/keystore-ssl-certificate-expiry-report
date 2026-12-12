@@ -809,12 +809,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							//
 							if (date != null) {
 								//
-								if (cellStyle == null && wb != null) {
-									//
-									cellStyle = wb.createCellStyle();
-									//
-								} // if
-									//
+								cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
+								//
 								creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
 								//
 								if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
@@ -857,6 +853,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static CellStyle createCellStyle(final Workbook instance) {
+		return instance != null ? instance.createCellStyle() : null;
 	}
 
 	private static CreationHelper getCreationHelper(final Workbook instance) {

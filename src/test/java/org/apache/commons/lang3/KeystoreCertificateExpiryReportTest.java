@@ -362,7 +362,8 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof Workbook && Objects.equals(name, "getCreationHelper")) {
+			} else if (proxy instanceof Workbook
+					&& contains(Arrays.asList("getCreationHelper", "createCellStyle"), name)) {
 				//
 				return null;
 				//
