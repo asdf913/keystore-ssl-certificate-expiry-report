@@ -827,7 +827,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 									//
 								} // if
 									//
-								if (cellStyle != null) {
+								if (cellStyle != null && dataFormat != null) {
 									//
 									cellStyle.setDataFormat(dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
 									//
