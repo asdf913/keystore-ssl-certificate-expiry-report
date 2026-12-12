@@ -782,9 +782,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // for
 					//
-				for (int i = 0; sheet != null && i < physicalNumberOfCells; i++) {
+				for (int i = 0; i < physicalNumberOfCells; i++) {
 					//
-					sheet.autoSizeColumn(i);
+					autoSizeColumn(sheet, i);
 					//
 				} // for
 					//
@@ -808,6 +808,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static void autoSizeColumn(final Sheet instance, final int index) {
+		if (instance != null) {
+			instance.autoSizeColumn(index);
+		}
 	}
 
 	private static void actionPerformed(final KeystoreCertificateExpiryReport instance, final Object source) {
