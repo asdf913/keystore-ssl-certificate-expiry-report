@@ -821,13 +821,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 									//
 								} // if
 									//
-								if (dataFormat == null && creationHelper != null) {
-									//
-									dataFormat = creationHelper.createDataFormat();
-									//
-								} // if
-									//
-								if (dataFormat != null) {
+								if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
 									//
 									setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
 									//
@@ -867,6 +861,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static DataFormat createDataFormat(final CreationHelper instance) {
+		return instance != null ? instance.createDataFormat() : null;
 	}
 
 	private static void setDataFormat(final CellStyle instance, final short fmt) {

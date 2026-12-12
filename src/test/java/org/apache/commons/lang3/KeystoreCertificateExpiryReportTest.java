@@ -70,6 +70,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -357,6 +358,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 				} // if
 					//
+			} else if (proxy instanceof CreationHelper && Objects.equals(name, "createDataFormat")) {
+				//
+				return null;
+				//
 			} // if
 				//
 			throw new Throwable(name);
