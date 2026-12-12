@@ -914,40 +914,18 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					row = createRow(sheet = ObjectUtils.getIfNull(sheet, wb::createSheet),
 							getPhysicalNumberOfRows(sheet));
 					//
-					for (int j = 0; j < columnCount; j++) {
+					cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
+					//
+					creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
+					//
+					if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
 						//
-						if (j == 0) {
-							//
-							setCellValue(createCell(row, getPhysicalNumberOfCells(row)), getText(instance.jtcKeyStore));
-							//
-						} // if
-							//
-						cell = createCell(row, getPhysicalNumberOfCells(row));
+						setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
 						//
-						if ((date = cast(Date.class, value = getValueAt(tm, i, j))) != null) {
-							//
-							cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
-							//
-							creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
-							//
-							if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
-								//
-								setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
-								//
-							} // if
-								//
-							setCellStyle(cell, cellStyle);
-							//
-							setCellValue(cell, date);
-							//
-						} else {
-							//
-							setCellValue(cell, toString(value));
-							//
-						} // if
-							//
-					} // for
+					} // if
 						//
+					setCellValue(getText(instance.jtcKeyStore), tm, row, cellStyle, creationHelper, dataFormat);
+					//
 				} // for
 					//
 				autoSizeColumn(sheet);
@@ -965,6 +943,43 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			return;
 			//
 		} // if
+			//
+	}
+
+	private static void setCellValue(final String string, final TableModel tm, final Row row, final CellStyle cellStyle,
+			final CreationHelper creationHelper, final DataFormat dataFormat) {
+		//
+		final int columnCount = getColumnCount(tm);
+		//
+		Cell cell = null;
+		//
+		Object value = null;
+		//
+		Date date = null;
+		//
+		for (int j = 0; j < columnCount; j++) {
+			//
+			if (j == 0) {
+				//
+				setCellValue(createCell(row, getPhysicalNumberOfCells(row)), string);
+				//
+			} // if
+				//
+			cell = createCell(row, getPhysicalNumberOfCells(row));
+			//
+			if ((date = cast(Date.class, value = row != null ? getValueAt(tm, row.getRowNum(), j) : null)) != null) {
+				//
+				setCellStyle(cell, cellStyle);
+				//
+				setCellValue(cell, date);
+				//
+			} else {
+				//
+				setCellValue(cell, toString(value));
+				//
+			} // if
+				//
+		} // for
 			//
 	}
 
