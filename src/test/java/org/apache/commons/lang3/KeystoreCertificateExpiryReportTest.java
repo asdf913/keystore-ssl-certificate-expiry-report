@@ -1276,7 +1276,7 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		instance.actionPerformed(actionEvent);
 		//
-		// btnCopy
+		// btnExport
 		//
 		final AbstractButton btnExport = new JButton();
 		//
