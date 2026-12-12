@@ -68,6 +68,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.apache.poi.ss.usermodel.Row;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -173,7 +174,7 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
-		private Integer size, modifiers, applyAsInt, rowCount, columnCount;
+		private Integer size, modifiers, applyAsInt, rowCount, columnCount, physicalNumberOfCells;
 
 		private Document document;
 
@@ -324,6 +325,10 @@ class KeystoreCertificateExpiryReportTest {
 			} else if (proxy instanceof DocumentEvent && Objects.equals(name, "getDocument")) {
 				//
 				return document;
+				//
+			} else if (proxy instanceof Row && Objects.equals(name, "getPhysicalNumberOfCells")) {
+				//
+				return physicalNumberOfCells;
 				//
 			} // if
 				//

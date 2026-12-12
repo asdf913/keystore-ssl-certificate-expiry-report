@@ -751,14 +751,14 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					for (int j = 0; j < columnCount; j++) {
 						//
-						if (j == 0 && (cell = row != null ? row.createCell(row.getPhysicalNumberOfCells())
+						if (j == 0 && (cell = row != null ? row.createCell(getPhysicalNumberOfCells(row))
 								: null) != null) {
 							//
 							cell.setCellValue(getText(jtcKeyStore));
 							//
 						} // if
 							//
-						if ((cell = row != null ? row.createCell(row.getPhysicalNumberOfCells()) : null) != null) {
+						if ((cell = row != null ? row.createCell(getPhysicalNumberOfCells(row)) : null) != null) {
 							//
 							cell.setCellValue(toString(getValueAt(dtm, i, j)));
 							//
@@ -772,13 +772,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				for (int i = 0; sheet != null && i < sheet.getPhysicalNumberOfRows(); i++) {
 					//
-					if ((row = sheet.getRow(i)) == null) {
-						//
-						continue;
-						//
-					} // if
-						//
-					physicalNumberOfCells = Math.max(physicalNumberOfCells, row.getPhysicalNumberOfCells());
+					physicalNumberOfCells = Math.max(physicalNumberOfCells, getPhysicalNumberOfCells(sheet.getRow(i)));
 					//
 				} // for
 					//
@@ -808,6 +802,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static int getPhysicalNumberOfCells(final Row instance) {
+		return instance != null ? instance.getPhysicalNumberOfCells() : 0;
 	}
 
 	private static void autoSizeColumn(final Sheet instance, final int index) {
