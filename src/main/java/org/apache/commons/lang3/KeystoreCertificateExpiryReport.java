@@ -732,7 +732,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final File file = new File(String.format("%1$tY%1$tm%1$td_%1$tH%1$tM.xlsx", new Date()));
 			//
-			try (final Workbook wb = new XSSFWorkbook(); final OutputStream os = new FileOutputStream(file)) {
+			try (final Workbook wb = new XSSFWorkbook();
+					final OutputStream os = testAndGet(!isTestMode(), () -> new FileOutputStream(file))) {
 				//
 				Sheet sheet = null;
 				//
@@ -787,8 +788,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // for
 					//
-				testAndRun(!isTestMode(), () -> wb.write(os));
-				//
+				if (os != null) {
+					//
+					wb.write(os);
+					//
+				} // if
+					//
 				setText(jtcFile, getAbsolutePath(file));
 				//
 			} catch (final IOException e) {
