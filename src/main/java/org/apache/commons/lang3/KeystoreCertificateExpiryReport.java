@@ -764,86 +764,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			return;
 			//
-		} else if (Objects.equals(source, btnExport)) {
-			//
-			final File file = new File(String.format("%1$tY%1$tm%1$td_%1$tH%1$tM.xlsx", new Date()));
-			//
-			try (final Workbook wb = new XSSFWorkbook();
-					final OutputStream os = testAndGet(!isTestMode(), () -> new FileOutputStream(file))) {
-				//
-				final int columnCount = getColumnCount(dtm);
-				//
-				Sheet sheet = null;
-				//
-				Row row = null;
-				//
-				Cell cell = null;
-				//
-				Object value = null;
-				//
-				Date date = null;
-				//
-				CellStyle cellStyle = null;
-				//
-				CreationHelper creationHelper = null;
-				//
-				DataFormat dataFormat = null;
-				//
-				for (int i = 0; i < getRowCount(dtm); i++) {
-					//
-					row = createRow(sheet = ObjectUtils.getIfNull(sheet, wb::createSheet),
-							getPhysicalNumberOfRows(sheet));
-					//
-					for (int j = 0; j < columnCount; j++) {
-						//
-						if (j == 0 && (cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
-							//
-							cell.setCellValue(getText(jtcKeyStore));
-							//
-						} // if
-							//
-						cell = createCell(row, getPhysicalNumberOfCells(row));
-						//
-						if ((date = cast(Date.class, value = getValueAt(dtm, i, j))) != null) {
-							//
-							cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
-							//
-							creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
-							//
-							if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
-								//
-								setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
-								//
-							} // if
-								//
-							setCellStyle(cell, cellStyle);
-							//
-							setCellValue(cell, date);
-							//
-						} else {
-							//
-							setCellValue(cell, toString(value));
-							//
-						} // if
-							//
-					} // for
-						//
-				} // for
-					//
-				autoSizeColumn(sheet);
-				//
-				write(wb, os);
-				//
-				setText(jtcFile, getAbsolutePath(file));
-				//
-			} catch (final IOException e) {
-				//
-				error(LOG, getMessage(e), e);
-				//
-			} // try
-				//
-			return;
-			//
 		} // if
 			//
 		actionPerformed(this, source);
@@ -961,6 +881,88 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
 					new StringSelection(toString(instance.dtm)), null);
+			//
+		} else if (Objects.equals(source, instance.btnExport)) {
+			//
+			final File file = new File(String.format("%1$tY%1$tm%1$td_%1$tH%1$tM.xlsx", new Date()));
+			//
+			try (final Workbook wb = new XSSFWorkbook();
+					final OutputStream os = testAndGet(!isTestMode(), () -> new FileOutputStream(file))) {
+				//
+				final TableModel tm = instance.dtm;
+				//
+				final int columnCount = getColumnCount(tm);
+				//
+				Sheet sheet = null;
+				//
+				Row row = null;
+				//
+				Cell cell = null;
+				//
+				Object value = null;
+				//
+				Date date = null;
+				//
+				CellStyle cellStyle = null;
+				//
+				CreationHelper creationHelper = null;
+				//
+				DataFormat dataFormat = null;
+				//
+				for (int i = 0; i < getRowCount(tm); i++) {
+					//
+					row = createRow(sheet = ObjectUtils.getIfNull(sheet, wb::createSheet),
+							getPhysicalNumberOfRows(sheet));
+					//
+					for (int j = 0; j < columnCount; j++) {
+						//
+						if (j == 0 && (cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
+							//
+							cell.setCellValue(getText(instance.jtcKeyStore));
+							//
+						} // if
+							//
+						cell = createCell(row, getPhysicalNumberOfCells(row));
+						//
+						if ((date = cast(Date.class, value = getValueAt(tm, i, j))) != null) {
+							//
+							cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
+							//
+							creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
+							//
+							if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
+								//
+								setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
+								//
+							} // if
+								//
+							setCellStyle(cell, cellStyle);
+							//
+							setCellValue(cell, date);
+							//
+						} else {
+							//
+							setCellValue(cell, toString(value));
+							//
+						} // if
+							//
+					} // for
+						//
+				} // for
+					//
+				autoSizeColumn(sheet);
+				//
+				write(wb, os);
+				//
+				setText(instance.jtcFile, getAbsolutePath(file));
+				//
+			} catch (final IOException e) {
+				//
+				error(LOG, getMessage(e), e);
+				//
+			} // try
+				//
+			return;
 			//
 		} // if
 			//
