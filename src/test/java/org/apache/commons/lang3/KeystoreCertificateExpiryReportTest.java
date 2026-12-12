@@ -333,10 +333,18 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return document;
 				//
-			} else if (proxy instanceof Row && Objects.equals(name, "getPhysicalNumberOfCells")) {
+			} else if (proxy instanceof Row) {
 				//
-				return physicalNumberOfCells;
-				//
+				if (Objects.equals(name, "getPhysicalNumberOfCells")) {
+					//
+					return physicalNumberOfCells;
+					//
+				} else if (Objects.equals(name, "createCell")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} else if (proxy instanceof Sheet) {
 				//
 				if (Objects.equals(name, "getPhysicalNumberOfRows")) {

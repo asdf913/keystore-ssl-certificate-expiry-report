@@ -751,14 +751,13 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					for (int j = 0; j < columnCount; j++) {
 						//
-						if (j == 0 && (cell = row != null ? row.createCell(getPhysicalNumberOfCells(row))
-								: null) != null) {
+						if (j == 0 && (cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
 							//
 							cell.setCellValue(getText(jtcKeyStore));
 							//
 						} // if
 							//
-						if ((cell = row != null ? row.createCell(getPhysicalNumberOfCells(row)) : null) != null) {
+						if ((cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
 							//
 							cell.setCellValue(toString(getValueAt(dtm, i, j)));
 							//
@@ -808,6 +807,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} // if
 			//
+	}
+
+	private static Cell createCell(final Row instance, final int column) {
+		return instance != null ? instance.createCell(column) : null;
 	}
 
 	private static Row getRow(final Sheet instance, final int rownum) {
