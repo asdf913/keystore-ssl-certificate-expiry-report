@@ -766,20 +766,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 						//
 				} // for
 					//
-				int physicalNumberOfCells = 0;
+				autoSizeColumn(sheet);
 				//
-				for (int i = 0; i < getPhysicalNumberOfRows(sheet); i++) {
-					//
-					physicalNumberOfCells = Math.max(physicalNumberOfCells, getPhysicalNumberOfCells(getRow(sheet, i)));
-					//
-				} // for
-					//
-				for (int i = 0; i < physicalNumberOfCells; i++) {
-					//
-					autoSizeColumn(sheet, i);
-					//
-				} // for
-					//
 				write(wb, os);
 				//
 				setText(jtcFile, getAbsolutePath(file));
@@ -796,6 +784,24 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static void autoSizeColumn(final Sheet sheet) {
+		//
+		int physicalNumberOfCells = 0;
+		//
+		for (int i = 0; i < getPhysicalNumberOfRows(sheet); i++) {
+			//
+			physicalNumberOfCells = Math.max(physicalNumberOfCells, getPhysicalNumberOfCells(getRow(sheet, i)));
+			//
+		} // for
+			//
+		for (int i = 0; i < physicalNumberOfCells; i++) {
+			//
+			autoSizeColumn(sheet, i);
+			//
+		} // for
+			//
 	}
 
 	private static void write(final Workbook instance, final OutputStream stream) throws IOException {
