@@ -626,6 +626,10 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					add(collection, Boolean.TRUE);
 					//
+				} else if (Objects.equals(parameterType, Short.TYPE)) {
+					//
+					add(collection, Short.valueOf((short) 0));
+					//
 				} else if (Objects.equals(parameterType, boolean[].class)) {
 					//
 					add(collection, new boolean[] {});
@@ -762,6 +766,10 @@ class KeystoreCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, Boolean.TYPE)) {
 					//
 					add(collection, Boolean.TRUE);
+					//
+				} else if (Objects.equals(parameterType, Short.TYPE)) {
+					//
+					add(collection, Short.valueOf((short) 0));
 					//
 				} else if (Objects.equals(parameterType, Executable.class)) {
 					//

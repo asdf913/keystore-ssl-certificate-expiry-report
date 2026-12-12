@@ -827,9 +827,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 									//
 								} // if
 									//
-								if (cellStyle != null && dataFormat != null) {
+								if (dataFormat != null) {
 									//
-									cellStyle.setDataFormat(dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
+									setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
 									//
 								} // if
 									//
@@ -867,6 +867,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static void setDataFormat(final CellStyle instance, final short fmt) {
+		if (instance != null) {
+			instance.setDataFormat(fmt);
+		}
 	}
 
 	private static void autoSizeColumn(final Sheet sheet) {
