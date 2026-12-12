@@ -362,6 +362,10 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof Workbook && Objects.equals(name, "getCreationHelper")) {
+				//
+				return null;
+				//
 			} // if
 				//
 			throw new Throwable(name);
