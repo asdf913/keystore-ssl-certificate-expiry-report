@@ -71,6 +71,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.testng.Assert;
@@ -180,7 +181,7 @@ class KeystoreCertificateExpiryReportTest {
 
 		private Boolean test, containsKey, hasMoreElements, add, contains, getAsBoolean;
 
-		private Integer size, modifiers, applyAsInt, rowCount, columnCount, physicalNumberOfCells;
+		private Integer size, modifiers, applyAsInt, rowCount, columnCount, physicalNumberOfCells, physicalNumberOfRows;
 
 		private Document document;
 
@@ -336,6 +337,18 @@ class KeystoreCertificateExpiryReportTest {
 				//
 				return physicalNumberOfCells;
 				//
+			} else if (proxy instanceof Sheet) {
+				//
+				if (Objects.equals(name, "getPhysicalNumberOfRows")) {
+					//
+					return physicalNumberOfRows;
+					//
+				} else if (Objects.equals(name, "getRow")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} // if
 				//
 			throw new Throwable(name);
