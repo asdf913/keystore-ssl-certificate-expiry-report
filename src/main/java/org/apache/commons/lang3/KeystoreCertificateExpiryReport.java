@@ -733,21 +733,28 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			});
 			//
 			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
-					new StringSelection(toString(tm, maxLength)), null);
+					new StringSelection(toString(tm)), null);
 			//
 		} // if
 			//
 	}
 
-	private static String toString(final TableModel tm, final int[] maxLength) {
+	private static String toString(final TableModel tm) {
+		//
+		final int columnCount = getColumnCount(tm);
+		//
+		final int[] maxLength = new int[Math.max(columnCount - 1, 0)];
+		//
+		forEach(IntStream.range(0, getRowCount(tm)), i -> {
+			forEach(IntStream.range(0, columnCount - 1),
+					j -> maxLength[j] = Math.max(maxLength[j], StringUtils.length(toString(getValueAt(tm, i, j)))));
+		});
 		//
 		StringBuilder sb = null;
 		//
 		int length;
 		//
 		Object value = null;
-		//
-		final int columnCount = getColumnCount(tm);
 		//
 		for (int i = 0; i < getRowCount(tm); i++) {
 			//
