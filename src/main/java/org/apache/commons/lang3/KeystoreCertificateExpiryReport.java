@@ -802,32 +802,28 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							//
 						} // if
 							//
-						date = cast(Date.class, value = getValueAt(dtm, i, j));
+						cell = createCell(row, getPhysicalNumberOfCells(row));
 						//
-						if ((cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
+						if ((date = cast(Date.class, value = getValueAt(dtm, i, j))) != null) {
 							//
-							if (date != null) {
+							cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
+							//
+							creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
+							//
+							if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
 								//
-								cellStyle = ObjectUtils.getIfNull(cellStyle, () -> createCellStyle(wb));
-								//
-								creationHelper = ObjectUtils.getIfNull(creationHelper, () -> getCreationHelper(wb));
-								//
-								if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
-									//
-									setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
-									//
-								} // if
-									//
-								cell.setCellStyle(cellStyle);
-								//
-								cell.setCellValue(date);
-								//
-							} else {
-								//
-								cell.setCellValue(toString(value));
+								setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
 								//
 							} // if
 								//
+							setCellStyle(cell, cellStyle);
+							//
+							setCellValue(cell, date);
+							//
+						} else {
+							//
+							setCellValue(cell, toString(value));
+							//
 						} // if
 							//
 					} // for
@@ -852,6 +848,24 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static void setCellValue(final Cell instance, final Date value) {
+		if (instance != null) {
+			instance.setCellValue(value);
+		}
+	}
+
+	private static void setCellValue(final Cell instance, final String value) {
+		if (instance != null) {
+			instance.setCellValue(value);
+		}
+	}
+
+	private static void setCellStyle(final Cell instance, final CellStyle style) {
+		if (instance != null) {
+			instance.setCellStyle(style);
+		}
 	}
 
 	private static CellStyle createCellStyle(final Workbook instance) {
