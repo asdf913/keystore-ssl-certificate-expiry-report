@@ -5,9 +5,11 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.management.RuntimeMXBean;
@@ -69,6 +71,8 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -90,7 +94,7 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
 			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM,
-			METHOD_ADD_ROW, METHOD_REMOVE_ROW, METHOD_SET_DATE = null;
+			METHOD_ADD_ROW, METHOD_REMOVE_ROW, METHOD_SET_DATE, METHOD_WRITE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -167,6 +171,8 @@ class KeystoreCertificateExpiryReportTest {
 				.setAccessible(true);
 		//
 		(METHOD_SET_DATE = clz.getDeclaredMethod("setDate", DatePicker.class, LocalDate.class)).setAccessible(true);
+		//
+		(METHOD_WRITE = clz.getDeclaredMethod("write", Workbook.class, OutputStream.class)).setAccessible(true);
 		//
 	}
 
@@ -756,6 +762,10 @@ class KeystoreCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, Toolkit.class)) {
 					//
 					add(collection, Narcissus.allocateInstance(getClass(Toolkit.getDefaultToolkit())));
+					//
+				} else if (Objects.equals(parameterType, OutputStream.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(ByteArrayOutputStream.class));
 					//
 				} else {
 					//
@@ -1459,6 +1469,17 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		instance.removeUpdate(documentEvent);
 		//
+	}
+
+	@Test
+	private void testWrite() throws IllegalAccessException, InvocationTargetException, IOException {
+		//
+		try (final Workbook wb = new XSSFWorkbook(); final OutputStream os = new ByteArrayOutputStream()) {
+			//
+			Assert.assertNull(invoke(METHOD_WRITE, null, wb, os));
+			//
+		} // try
+			//
 	}
 
 }

@@ -782,12 +782,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				} // for
 					//
-				if (os != null) {
-					//
-					wb.write(os);
-					//
-				} // if
-					//
+				write(wb, os);
+				//
 				setText(jtcFile, getAbsolutePath(file));
 				//
 			} catch (final IOException e) {
@@ -802,6 +798,16 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		actionPerformed(this, source);
 		//
+	}
+
+	private static void write(final Workbook instance, final OutputStream stream) throws IOException {
+		//
+		if (instance != null && (Proxy.isProxyClass(getClass(instance)) || stream != null)) {
+			//
+			instance.write(stream);
+			//
+		} // if
+			//
 	}
 
 	private static int getPhysicalNumberOfCells(final Row instance) {
