@@ -99,10 +99,13 @@ import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListCellRenderer;
 import javax.swing.border.Border;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 import javax.swing.text.Document;
 import javax.swing.text.JTextComponent;
@@ -120,6 +123,9 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -360,10 +366,43 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			add(instance, new JLabel());
 			//
-			instance.add(
-					new JScrollPane(new JTable(
-							instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0))),
-					String.format("span %1$s,%2$s", span, wrap));
+			final JTable jTable = new JTable(
+					instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0));
+			//
+			final TableColumn tableColumn = jTable.getColumn("Expiry Date");
+			//
+			if (tableColumn != null) {
+				//
+				final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
+				//
+				tableColumn.setCellRenderer(new TableCellRenderer() {
+
+					@Override
+					public Component getTableCellRendererComponent(final JTable table, final Object value,
+							final boolean isSelected, final boolean hasFocus, final int row, final int column) {
+						//
+						final Component component = tcr != null
+								? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
+								: null;
+						//
+						final JLabel jLabel = cast(JLabel.class, component);
+						//
+						final Date date = cast(Date.class, value);
+						//
+						if (jLabel != null && date != null) {
+							//
+							jLabel.setText(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
+							//
+						} // if
+							//
+						return component;
+						//
+					}
+				});
+				//
+			} // if
+				//
+			instance.add(new JScrollPane(jTable), String.format("span %1$s,%2$s", span, wrap));
 			//
 			add(instance, new JLabel());
 			//
@@ -691,10 +730,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 				setDate(datePicker, toLocalDate(atZone(toInstant(date), ZoneId.systemDefault())));
 				//
-				final DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-				//
 				forEach(entrySet(x509CertificateMap),
-						x -> addRow(dtm, new Object[] { getKey(x), format(df, getNotAfter(getValue(x))) }));
+						x -> addRow(dtm, new Object[] { getKey(x), getNotAfter(getValue(x)) }));
 				//
 				final boolean enabled = getRowCount(dtm) > 0;
 				//
@@ -735,13 +772,23 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			try (final Workbook wb = new XSSFWorkbook();
 					final OutputStream os = testAndGet(!isTestMode(), () -> new FileOutputStream(file))) {
 				//
+				final int columnCount = getColumnCount(dtm);
+				//
 				Sheet sheet = null;
 				//
 				Row row = null;
 				//
 				Cell cell = null;
 				//
-				final int columnCount = getColumnCount(dtm);
+				Object value = null;
+				//
+				Date date = null;
+				//
+				CellStyle cellStyle = null;
+				//
+				CreationHelper creationHelper = null;
+				//
+				DataFormat dataFormat = null;
 				//
 				for (int i = 0; i < getRowCount(dtm); i++) {
 					//
@@ -756,10 +803,46 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							//
 						} // if
 							//
+						date = cast(Date.class, value = getValueAt(dtm, i, j));
+						//
 						if ((cell = createCell(row, getPhysicalNumberOfCells(row))) != null) {
 							//
-							cell.setCellValue(toString(getValueAt(dtm, i, j)));
-							//
+							if (date != null) {
+								//
+								if (cellStyle == null && wb != null) {
+									//
+									cellStyle = wb.createCellStyle();
+									//
+								} // if
+									//
+								if (creationHelper == null && wb != null) {
+									//
+									creationHelper = wb.getCreationHelper();
+									//
+								} // if
+									//
+								if (dataFormat == null && creationHelper != null) {
+									//
+									dataFormat = creationHelper.createDataFormat();
+									//
+								} // if
+									//
+								if (cellStyle != null) {
+									//
+									cellStyle.setDataFormat(dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
+									//
+								} // if
+									//
+								cell.setCellStyle(cellStyle);
+								//
+								cell.setCellValue(date);
+								//
+							} else {
+								//
+								cell.setCellValue(toString(value));
+								//
+							} // if
+								//
 						} // if
 							//
 					} // for

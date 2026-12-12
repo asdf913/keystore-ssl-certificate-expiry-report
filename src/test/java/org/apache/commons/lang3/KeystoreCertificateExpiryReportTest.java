@@ -1284,7 +1284,9 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		instance.actionPerformed(actionEvent = new ActionEvent(btnExport, 0, null));
 		//
-		FieldUtils.writeDeclaredField(instance, "dtm", dtm, true);
+		dtm.addRow(new Object[] { new Date() });
+		//
+		dtm.addRow(new Object[] { new Date() });
 		//
 		instance.actionPerformed(actionEvent);
 		//
