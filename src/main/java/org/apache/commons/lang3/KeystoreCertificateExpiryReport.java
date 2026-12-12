@@ -745,9 +745,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				for (int i = 0; i < getRowCount(dtm); i++) {
 					//
-					sheet = ObjectUtils.getIfNull(sheet, wb::createSheet);
-					//
-					row = sheet != null ? sheet.createRow(getPhysicalNumberOfRows(sheet)) : null;
+					row = createRow(sheet = ObjectUtils.getIfNull(sheet, wb::createSheet),
+							getPhysicalNumberOfRows(sheet));
 					//
 					for (int j = 0; j < columnCount; j++) {
 						//
@@ -807,6 +806,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} // if
 			//
+	}
+
+	private static Row createRow(final Sheet instance, final int index) {
+		return instance != null ? instance.createRow(index) : null;
 	}
 
 	private static Cell createCell(final Row instance, final int column) {

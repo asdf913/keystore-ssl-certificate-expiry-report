@@ -351,7 +351,7 @@ class KeystoreCertificateExpiryReportTest {
 					//
 					return physicalNumberOfRows;
 					//
-				} else if (Objects.equals(name, "getRow")) {
+				} else if (contains(Arrays.asList("getRow", "createRow"), name)) {
 					//
 					return null;
 					//
