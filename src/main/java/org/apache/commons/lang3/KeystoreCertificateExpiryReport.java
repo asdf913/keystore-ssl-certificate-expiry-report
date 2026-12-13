@@ -531,7 +531,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	private static TableCellRenderer createTableCellRenderer(final TableCellRenderer instance) {
 		//
 		return (table, value, isSelected, hasFocus, row, column) -> {
-
 			//
 			final Component component = instance != null
 					? instance.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
