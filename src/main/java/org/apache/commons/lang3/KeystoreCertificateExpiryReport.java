@@ -327,7 +327,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	private AbstractButton btnExecute = null;
 
 	@Note("Copy")
-	private AbstractButton btnCopy = null;
+	private AbstractButton btnCopyTable, btnCopyFile = null;
 
 	private AbstractButton btnExport = null;
 
@@ -386,9 +386,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			add(instance, new JLabel());
 			//
-			add(instance, instance.btnCopy = new JButton("Copy"));
+			add(instance, instance.btnCopyTable = new JButton("Copy"));
 			//
-			setEnabled(instance.btnCopy, false);
+			setEnabled(instance.btnCopyTable, false);
 			//
 			instance.add(instance.btnExport = new JButton("Export"), wrap);
 			//
@@ -399,6 +399,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			instance.add(instance.jtcFile = new JTextField(), String.format("span %1$s,%2$s", span, growx));
 			//
 			instance.jtcFile.setEditable(false);
+			//
+			add(instance, instance.btnCopyFile = new JButton("Copy"));
+			//
+			setEnabled(instance.btnCopyFile, false);
 			//
 			forEach(filter(map(
 					filter(stream(
@@ -773,15 +777,19 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				final boolean enabled = getRowCount(dtm) > 0;
 				//
-				setEnabled(btnCopy, enabled);
+				setEnabled(btnCopyTable, enabled);
 				//
 				setEnabled(btnExport, enabled);
 				//
+				setEnabled(btnCopyFile, enabled);
+				//
 			} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 				//
-				setEnabled(btnCopy, false);
+				setEnabled(btnCopyTable, false);
 				//
 				setEnabled(btnExport, false);
+				//
+				setEnabled(btnCopyFile, false);
 				//
 				final String rootCauseMessage = getMessage(ExceptionUtils.getRootCause(e));
 				//
@@ -801,6 +809,13 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 			} // try
 				//
+			return;
+			//
+		} else if (Objects.equals(source, btnCopyFile)) {
+			//
+			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
+					new StringSelection(getText(jtcFile)), null);
+			//
 			return;
 			//
 		} // if
@@ -916,7 +931,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 							() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
 					() -> setText(instance.jtcKeyStore, getAbsolutePath(jfc.getSelectedFile())));
 			//
-		} else if (Objects.equals(source, instance.btnCopy)) {
+		} else if (Objects.equals(source, instance.btnCopyTable)) {
 			//
 			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
 					new StringSelection(toString(instance.dtm)), null);

@@ -1288,6 +1288,14 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		instance.actionPerformed(new ActionEvent(btnKeyStore, 0, null));
 		//
+		// btnCopyFile
+		//
+		final AbstractButton btnCopyFile = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnCopyFile", btnCopyFile, true);
+		//
+		instance.actionPerformed(new ActionEvent(btnCopyFile, 0, null));
+		//
 		// btnExecute
 		//
 		final AbstractButton btnExecute = new JButton();
@@ -1296,13 +1304,13 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		instance.actionPerformed(new ActionEvent(btnExecute, 0, null));
 		//
-		// btnCopy
+		// btnCopyTable
 		//
-		final AbstractButton btnCopy = new JButton();
+		final AbstractButton btnCopyTable = new JButton();
 		//
-		FieldUtils.writeDeclaredField(instance, "btnCopy", btnCopy, true);
+		FieldUtils.writeDeclaredField(instance, "btnCopyTable", btnCopyTable, true);
 		//
-		ActionEvent actionEvent = new ActionEvent(btnCopy, 0, null);
+		ActionEvent actionEvent = new ActionEvent(btnCopyTable, 0, null);
 		//
 		instance.actionPerformed(actionEvent);
 		//
