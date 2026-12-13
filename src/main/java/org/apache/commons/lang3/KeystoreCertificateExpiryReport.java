@@ -419,12 +419,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			instance.jtcFile.setEditable(false);
 			//
-			forEach(filter(
-					map(filter(stream(
+			forEach(filter(map(
+					filter(stream(
 							testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
 							f -> isAssignableFrom(getType(f), AbstractButton.class)),
-							f -> cast(AbstractButton.class,
-									isStatic(f) ? Narcissus.getStaticField(f) : Narcissus.getField(instance, f))),
+					f -> cast(AbstractButton.class, testAndApply((a, b) -> isStatic(b), instance, f,
+							(a, b) -> Narcissus.getStaticField(b), Narcissus::getField))),
 					Objects::nonNull), x -> addActionListener(x, instance));
 			//
 			final JFrame jFrame = getAsBooleanAndGet(() -> !GraphicsEnvironment.isHeadless(), JFrame::new);
