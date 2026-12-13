@@ -947,7 +947,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 						//
 					} // if
 						//
-					setCellValue(getText(instance.jtcKeyStore), tm, row, cellStyle, dataFormat);
+					setCellValue(getText(instance.jtcKeyStore), tm, row, cellStyle);
 					//
 				} // for
 					//
@@ -967,8 +967,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 	}
 
-	private static void setCellValue(final String string, final TableModel tm, final Row row, final CellStyle cellStyle,
-			final DataFormat dataFormat) {
+	private static void setCellValue(final String string, final TableModel tm, final Row row,
+			final CellStyle cellStyle) {
 		//
 		final int columnCount = getColumnCount(tm);
 		//
