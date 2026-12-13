@@ -157,6 +157,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static final String PARENT_PATTERN = "parentPattern";
 
+	private static final String OBJECT_LOCK = "objectLock";
+
 	private static class ClassVisitorImpl extends ClassVisitor {
 
 		private MethodVisitor mv = null;
@@ -561,7 +563,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						x -> Objects.equals(getName(x), "objectLock")), Collectors.toList()),
+						x -> Objects.equals(getName(x), OBJECT_LOCK)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (field == null || Narcissus.getField(instance, field) != null) {
@@ -665,7 +667,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
-						f -> Objects.equals(getName(f), "objectLock")), Collectors.toList()),
+						f -> Objects.equals(getName(f), OBJECT_LOCK)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (field == null || Narcissus.getField(instance, field) != null) {
@@ -1161,7 +1163,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						f -> Objects.equals(getName(f), "objectLock")), Collectors.toList()),
+						f -> Objects.equals(getName(f), OBJECT_LOCK)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (field == null || Narcissus.getField(instance, field) != null) {
