@@ -310,7 +310,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	@Note("Key Store")
 	private JTextComponent jtcKeyStore = null;
 
-	private JTextComponent jtcPassword, jtcFile = null;
+	@Note("Password")
+	private JTextComponent jtcPassword = null;
+
+	private JTextComponent jtcFile = null;
 
 	private DatePicker datePicker = null;
 
