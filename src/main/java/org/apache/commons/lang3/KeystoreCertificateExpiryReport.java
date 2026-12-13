@@ -388,9 +388,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 						//
 						final Date date = cast(Date.class, value);
 						//
-						if (jLabel != null && date != null) {
+						if (date != null) {
 							//
-							jLabel.setText(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
+							setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
 							//
 						} // if
 							//
@@ -547,6 +547,28 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			} // if
 				//
 		} // try
+			//
+	}
+
+	private static void setText(final JLabel instance, final String text) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "objectLock")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setText(text);
+			//
+		} // if
 			//
 	}
 

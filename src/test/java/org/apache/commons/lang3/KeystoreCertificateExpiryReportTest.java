@@ -57,6 +57,7 @@ import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
@@ -94,9 +95,10 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_TO_CHAR_ARRAY, METHOD_COLLECT, METHOD_ADD, METHOD_EXISTS, METHOD_GET_ABSOLUTE_PATH,
 			METHOD_IS_VALID_KEY_STORE, METHOD_FILTER, METHOD_TEST_AND_APPLY, METHOD_CONTAINS, METHOD_APPEND,
 			METHOD_MATCHER, METHOD_IS_STATIC, METHOD_INDEX_OF, METHOD_OR, METHOD_GET_PARAMETER_COUNT,
-			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT, METHOD_GET_TEXT,
-			METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP, METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM,
-			METHOD_ADD_ROW, METHOD_REMOVE_ROW, METHOD_SET_DATE, METHOD_WRITE = null;
+			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT_J_TEXT_COMPONENT,
+			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP,
+			METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM, METHOD_ADD_ROW, METHOD_REMOVE_ROW,
+			METHOD_SET_DATE, METHOD_WRITE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -151,7 +153,10 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		(METHOD_AT_ZONE = clz.getDeclaredMethod("atZone", Instant.class, ZoneId.class)).setAccessible(true);
 		//
-		(METHOD_SET_TEXT = clz.getDeclaredMethod("setText", JTextComponent.class, String.class)).setAccessible(true);
+		(METHOD_SET_TEXT_J_TEXT_COMPONENT = clz.getDeclaredMethod("setText", JTextComponent.class, String.class))
+				.setAccessible(true);
+		//
+		(METHOD_SET_TEXT_J_LABEL = clz.getDeclaredMethod("setText", JLabel.class, String.class)).setAccessible(true);
 		//
 		(METHOD_GET_TEXT = clz.getDeclaredMethod("getText", JTextComponent.class)).setAccessible(true);
 		//
@@ -1333,9 +1338,12 @@ class KeystoreCertificateExpiryReportTest {
 		//
 		final JTextComponent jtc = new JTextField();
 		//
-		Assert.assertNull(invoke(METHOD_SET_TEXT, null, jtc, null));
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_TEXT_COMPONENT, null, jtc, null));
 		//
-		Assert.assertNull(invoke(METHOD_SET_TEXT, null, jtc, Narcissus.allocateInstance(String.class)));
+		Assert.assertNull(
+				invoke(METHOD_SET_TEXT_J_TEXT_COMPONENT, null, jtc, Narcissus.allocateInstance(String.class)));
+		//
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_LABEL, null, new JLabel(), null));
 		//
 	}
 
