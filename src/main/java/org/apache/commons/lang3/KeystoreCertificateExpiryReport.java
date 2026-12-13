@@ -368,39 +368,33 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			final JTable jTable = new JTable(
 					instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0));
 			//
-			final TableColumn tableColumn = jTable.getColumn("Expiry Date");
+			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
 			//
-			if (tableColumn != null) {
-				//
-				final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
-				//
-				tableColumn.setCellRenderer(new TableCellRenderer() {
+			setCellRenderer(jTable.getColumn("Expiry Date"), new TableCellRenderer() {
 
-					@Override
-					public Component getTableCellRendererComponent(final JTable table, final Object value,
-							final boolean isSelected, final boolean hasFocus, final int row, final int column) {
+				@Override
+				public Component getTableCellRendererComponent(final JTable table, final Object value,
+						final boolean isSelected, final boolean hasFocus, final int row, final int column) {
+					//
+					final Component component = tcr != null
+							? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
+							: null;
+					//
+					final JLabel jLabel = cast(JLabel.class, component);
+					//
+					final Date date = cast(Date.class, value);
+					//
+					if (date != null) {
 						//
-						final Component component = tcr != null
-								? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
-								: null;
+						setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
 						//
-						final JLabel jLabel = cast(JLabel.class, component);
+					} // if
 						//
-						final Date date = cast(Date.class, value);
-						//
-						if (date != null) {
-							//
-							setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
-							//
-						} // if
-							//
-						return component;
-						//
-					}
-				});
-				//
-			} // if
-				//
+					return component;
+					//
+				}
+			});
+			//
 			instance.add(new JScrollPane(jTable), String.format("span %1$s,%2$s", span, wrap));
 			//
 			add(instance, new JLabel());
@@ -548,6 +542,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static void setCellRenderer(final TableColumn instance, final TableCellRenderer tableCellRenderer) {
+		if (instance != null) {
+			instance.setCellRenderer(tableCellRenderer);
+		}
 	}
 
 	private static void setText(final JLabel instance, final String text) {
