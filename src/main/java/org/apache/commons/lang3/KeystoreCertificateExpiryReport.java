@@ -370,32 +370,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			final JTable jTable = new JTable(
 					instance.dtm = new DefaultTableModel(new Object[] { "Name", "Expiry Date" }, 0));
 			//
-			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
-			//
-			setCellRenderer(jTable.getColumn("Expiry Date"), new TableCellRenderer() {
-
-				@Override
-				public Component getTableCellRendererComponent(final JTable table, final Object value,
-						final boolean isSelected, final boolean hasFocus, final int row, final int column) {
-					//
-					final Component component = tcr != null
-							? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
-							: null;
-					//
-					final JLabel jLabel = cast(JLabel.class, component);
-					//
-					final Date date = cast(Date.class, value);
-					//
-					if (date != null) {
-						//
-						setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
-						//
-					} // if
-						//
-					return component;
-					//
-				}
-			});
+			setCellRenderer(jTable.getColumn("Expiry Date"),
+					createTableCellRenderer(jTable.getDefaultRenderer(Object.class)));
 			//
 			instance.add(new JScrollPane(jTable), String.format("span %1$s,%2$s", span, wrap));
 			//
@@ -544,6 +520,35 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 		} // try
 			//
+	}
+
+	private static TableCellRenderer createTableCellRenderer(final TableCellRenderer instance) {
+		//
+		return new TableCellRenderer() {
+
+			@Override
+			public Component getTableCellRendererComponent(final JTable table, final Object value,
+					final boolean isSelected, final boolean hasFocus, final int row, final int column) {
+				//
+				final Component component = instance != null
+						? instance.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
+						: null;
+				//
+				final JLabel jLabel = cast(JLabel.class, component);
+				//
+				final Date date = cast(Date.class, value);
+				//
+				if (date != null) {
+					//
+					setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
+					//
+				} // if
+					//
+				return component;
+				//
+			}
+		};
+		//
 	}
 
 	private static void setCellRenderer(final TableColumn instance, final TableCellRenderer tableCellRenderer) {

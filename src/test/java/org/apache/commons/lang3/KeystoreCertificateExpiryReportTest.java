@@ -61,6 +61,7 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 import javax.swing.text.Document;
 import javax.swing.text.JTextComponent;
@@ -71,6 +72,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.apache.commons.lang3.stream.Streams.FailableStream;
 import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -98,7 +100,7 @@ class KeystoreCertificateExpiryReportTest {
 			METHOD_GET_PARAMETER_TYPES, METHOD_TO_LOCAL_DATE, METHOD_AT_ZONE, METHOD_SET_TEXT_J_TEXT_COMPONENT,
 			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ENDS_WITH, METHOD_FIND, METHOD_GROUP,
 			METHOD_GET_AS_BOOLEAN_AND_GET, METHOD_IS_ASSIGNABLE_FROM, METHOD_ADD_ROW, METHOD_REMOVE_ROW,
-			METHOD_SET_DATE, METHOD_WRITE = null;
+			METHOD_SET_DATE, METHOD_WRITE, METHOD_CREATE_TABLE_CELL_RENDERER = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -180,6 +182,9 @@ class KeystoreCertificateExpiryReportTest {
 		(METHOD_SET_DATE = clz.getDeclaredMethod("setDate", DatePicker.class, LocalDate.class)).setAccessible(true);
 		//
 		(METHOD_WRITE = clz.getDeclaredMethod("write", Workbook.class, OutputStream.class)).setAccessible(true);
+		//
+		(METHOD_CREATE_TABLE_CELL_RENDERER = clz.getDeclaredMethod("createTableCellRenderer", TableCellRenderer.class))
+				.setAccessible(true);
 		//
 	}
 
@@ -369,6 +374,10 @@ class KeystoreCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof Workbook
 					&& contains(Arrays.asList("getCreationHelper", "createCellStyle"), name)) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof TableCellRenderer && Objects.equals(name, "getTableCellRendererComponent")) {
 				//
 				return null;
 				//
@@ -666,6 +675,8 @@ class KeystoreCertificateExpiryReportTest {
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
 					|| Boolean.logicalAnd(Objects.equals(name = getName(m), "min"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Comparator.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "createTableCellRenderer"),
+							Arrays.equals(parameterTypes, new Class<?>[] { TableCellRenderer.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "patternChars"), getParameterCount(m) == 0)) {
 				//
 				Assert.assertNotNull(result, toString);
@@ -879,7 +890,9 @@ class KeystoreCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "getDeclaredConstructors"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "toInstant"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Date.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Date.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "createTableCellRenderer"),
+							Arrays.equals(parameterTypes, new Class<?>[] { TableCellRenderer.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -1529,6 +1542,34 @@ class KeystoreCertificateExpiryReportTest {
 			//
 		} // try
 			//
+	}
+
+	@Test
+	private void testCreateTableCellRenderer() throws Throwable {
+		//
+		final TableCellRenderer tcr = cast(TableCellRenderer.class,
+				invoke(METHOD_CREATE_TABLE_CELL_RENDERER, null, (Object) null));
+		//
+		if (tcr == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		Assert.assertNull(tcr.getTableCellRendererComponent(null, null, false, false, 0, 0));
+		//
+		new FailableStream<>(FieldUtils.getAllFieldsList(getClass(tcr)).stream()).forEach(f -> {
+			//
+			if (f != null && f.getType() != null && f.getType().isInterface()) {
+				//
+				Narcissus.setField(tcr, f, Reflection.newProxy(f.getType(), ObjectUtils.getIfNull(ih, IH::new)));
+				//
+			} // if
+				//
+		});
+		//
+		Assert.assertNull(tcr.getTableCellRendererComponent(null, new Date(), false, false, 0, 0));
+		//
 	}
 
 }
