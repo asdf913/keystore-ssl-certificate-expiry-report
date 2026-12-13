@@ -327,7 +327,10 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 	private AbstractButton btnExecute = null;
 
 	@Note("Copy")
-	private AbstractButton btnCopyTable, btnCopyFile = null;
+	private AbstractButton btnCopyTable = null;
+
+	@Note("Copy")
+	private AbstractButton btnCopyFile = null;
 
 	private AbstractButton btnExport = null;
 
