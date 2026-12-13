@@ -963,8 +963,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			} // try
 				//
-			return;
-			//
 		} // if
 			//
 	}
