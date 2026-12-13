@@ -99,6 +99,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.WindowConstants;
 import javax.swing.border.Border;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -409,6 +410,12 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			final JFrame jFrame = getAsBooleanAndGet(() -> !GraphicsEnvironment.isHeadless(), JFrame::new);
 			//
+			if (jFrame != null) {
+				//
+				jFrame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+				//
+			} // if
+				//
 			add(jFrame, instance);
 			//
 			pack(jFrame);
