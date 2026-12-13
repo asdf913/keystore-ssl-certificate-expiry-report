@@ -530,29 +530,25 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static TableCellRenderer createTableCellRenderer(final TableCellRenderer instance) {
 		//
-		return new TableCellRenderer() {
+		return (table, value, isSelected, hasFocus, row, column) -> {
 
-			@Override
-			public Component getTableCellRendererComponent(final JTable table, final Object value,
-					final boolean isSelected, final boolean hasFocus, final int row, final int column) {
+			//
+			final Component component = instance != null
+					? instance.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
+					: null;
+			//
+			final JLabel jLabel = cast(JLabel.class, component);
+			//
+			final Date date = cast(Date.class, value);
+			//
+			if (date != null) {
 				//
-				final Component component = instance != null
-						? instance.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column)
-						: null;
+				setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
 				//
-				final JLabel jLabel = cast(JLabel.class, component);
+			} // if
 				//
-				final Date date = cast(Date.class, value);
-				//
-				if (date != null) {
-					//
-					setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
-					//
-				} // if
-					//
-				return component;
-				//
-			}
+			return component;
+			//
 		};
 		//
 	}
