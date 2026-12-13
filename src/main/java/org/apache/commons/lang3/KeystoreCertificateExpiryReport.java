@@ -913,17 +913,9 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 				final TableModel tm = instance.dtm;
 				//
-				final int columnCount = getColumnCount(tm);
-				//
 				Sheet sheet = null;
 				//
 				Row row = null;
-				//
-				Cell cell = null;
-				//
-				Object value = null;
-				//
-				Date date = null;
 				//
 				CellStyle cellStyle = null;
 				//
