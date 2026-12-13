@@ -814,13 +814,6 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 				//
 			return;
 			//
-		} else if (Objects.equals(source, btnCopyFile)) {
-			//
-			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
-					new StringSelection(getText(jtcFile)), null);
-			//
-			return;
-			//
 		} // if
 			//
 		actionPerformed(this, source);
@@ -938,6 +931,11 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
 					new StringSelection(toString(instance.dtm)), null);
+			//
+		} else if (Objects.equals(source, instance.btnCopyFile)) {
+			//
+			setContents(testAndGet(!isTestMode(), () -> getSystemClipboard(Toolkit.getDefaultToolkit())),
+					new StringSelection(getText(instance.jtcFile)), null);
 			//
 		} else if (Objects.equals(source, instance.btnExport)) {
 			//
