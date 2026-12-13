@@ -159,6 +159,8 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 
 	private static final String OBJECT_LOCK = "objectLock";
 
+	private static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
+
 	private static class ClassVisitorImpl extends ClassVisitor {
 
 		private MethodVisitor mv = null;
@@ -452,7 +454,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 		} // if
 			//
-		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		final DateFormat df = new SimpleDateFormat(DATE_FORMAT);
 		//
 		info(LOG, "date={}", format(df, date = ObjectUtils.getIfNull(date, Date::new)));
 		//
@@ -542,7 +544,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 			//
 			if (date != null) {
 				//
-				setText(jLabel, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date));
+				setText(jLabel, new SimpleDateFormat(DATE_FORMAT).format(date));
 				//
 			} // if
 				//
@@ -942,7 +944,7 @@ public class KeystoreCertificateExpiryReport extends JPanel implements ActionLis
 					//
 					if (dataFormat == null && (dataFormat = createDataFormat(creationHelper)) != null) {
 						//
-						setDataFormat(cellStyle, dataFormat.getFormat("yyyy-MM-dd HH:mm:ss"));
+						setDataFormat(cellStyle, dataFormat.getFormat(DATE_FORMAT));
 						//
 					} // if
 						//
